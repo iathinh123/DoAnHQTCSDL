@@ -1,0 +1,143 @@
+﻿@using DoAnLTW.Models
+@model SANPHAM
+
+@{
+    ViewBag.Title = "Cập nhật sản phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+    string imagePath = "~/Content/HinhAnhSanpham/" + Model.HINHANH.Trim() + ".jpg";
+}
+
+<div class="container-fluid px-4">
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow border-0">
+                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-pencil-square"></i> CẬP NHẬT SẢN PHẨM</h4>
+                    <a href="@Url.Action("Index", "Admin")" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-arrow-return-left"></i> Quay lại
+                    </a>
+                </div>
+
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("Edit", "Admin", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                        @Html.HiddenFor(model => model.MASP)
+
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="card bg-light border-0 mb-3">
+                                    <div class="card-body">
+                                        <h6 class="text-primary fw-bold mb-3 text-uppercase border-bottom pb-2">Thông tin chung</h6>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-secondary">Mã sản phẩm</label>
+                                            <input type="text" class="form-control" value="@Model.MASP" disabled readonly />
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Tên sản phẩm <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.TENSP, new { htmlAttributes = new { @class = "form-control fw-bold", required = "required" } })
+                                            @Html.ValidationMessageFor(model => model.TENSP, "", new { @class = "text-danger small" })
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Giá bán (VNĐ) <span class="text-danger">*</span></label>
+                                                <div class="input-group">
+                                                    @Html.EditorFor(model => model.DONGIA, new { htmlAttributes = new { @class = "form-control text-end", type = "number", min = "0" } })
+                                                    <span class="input-group-text">₫</span>
+                                                </div>
+                                                @Html.ValidationMessageFor(model => model.DONGIA, "", new { @class = "text-danger small" })
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Loại sản phẩm <span class="text-danger">*</span></label>
+                                                <input list="dsLoai" name="LOAISP" class="form-control"
+                                                       value="@Model.LOAISP" placeholder="Chọn hoặc nhập loại mới..." required autocomplete="off">
+
+                                                <datalist id="dsLoai">
+                                                    <option value="Thể thao"></option>
+                                                    <option value="Casual"></option>
+                                                    <option value="Sang trọng"></option>
+                                                </datalist>
+                                                @Html.ValidationMessageFor(model => model.LOAISP, "", new { @class = "text-danger small" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card bg-light border-0">
+                                    <div class="card-body">
+                                        <h6 class="text-primary fw-bold mb-3 text-uppercase border-bottom pb-2">Quản lý nguồn hàng</h6>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Nhà cung cấp</label>
+                                                @Html.DropDownList("MANCC", null, new { @class = "form-select" })
+                                                @Html.ValidationMessageFor(model => model.MANCC, "", new { @class = "text-danger small" })
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Kho hàng quản lý</label>
+                                                @Html.DropDownList("MAKHO", null, new { @class = "form-select" })
+                                                @Html.ValidationMessageFor(model => model.MAKHO, "", new { @class = "text-danger small" })
+                                                <div class="form-text small">Thay đổi kho sẽ cập nhật vị trí quản lý số lượng tồn.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4">
+                                <div class="card h-100">
+                                    <div class="card-header bg-white fw-bold text-center">
+                                        Hình ảnh hiện tại
+                                    </div>
+                                    <div class="card-body text-center d-flex flex-column align-items-center justify-content-center">
+                                        <div class="mb-3 border rounded p-1 bg-light position-relative" style="width: 100%; max-width: 300px; height: 300px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                            <img id="previewImg" src="@Url.Content(imagePath)"
+                                                 onerror="this.src='https://placehold.co/300x300?text=Chua+co+anh'"
+                                                 class="img-fluid" style="max-height: 100%; object-fit: contain;" />
+                                        </div>
+
+                                        <p class="text-muted small mb-2">Nếu muốn thay đổi ảnh, hãy chọn file mới bên dưới.</p>
+
+                                        <label for="fileUpload" class="btn btn-outline-warning w-100 mb-2 fw-bold text-dark">
+                                            <i class="bi bi-camera-fill"></i> Tải ảnh mới
+                                        </label>
+                                        <input type="file" name="HinhAnhUpload" id="fileUpload" class="d-none" accept="image/*" onchange="previewImage(this)" />
+
+                                        <small class="text-danger fst-italic mt-2">* Lưu ý: Ảnh mới sẽ ghi đè lên ảnh cũ của sản phẩm này.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-end gap-3">
+                            <a href="@Url.Action("Index", "Admin")" class="btn btn-secondary px-4 fw-bold">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-warning px-5 fw-bold shadow">
+                                <i class="bi bi-save-fill"></i> LƯU THAY ĐỔI
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('previewImg').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

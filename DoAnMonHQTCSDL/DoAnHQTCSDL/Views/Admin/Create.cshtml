@@ -1,0 +1,146 @@
+﻿@using DoAnLTW.Models
+@model SANPHAM
+
+@{
+    ViewBag.Title = "Thêm mới sản phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid px-4">
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-plus-circle"></i> THÊM SẢN PHẨM MỚI</h4>
+                    <a href="@Url.Action("Index", "Admin")" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-arrow-return-left"></i> Quay lại
+                    </a>
+                </div>
+
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("Create", "Admin", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="card bg-light border-0 mb-3">
+                                    <div class="card-body">
+                                        <h6 class="text-primary fw-bold mb-3 text-uppercase border-bottom pb-2">Thông tin chung</h6>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Tên sản phẩm <span class="text-danger">*</span></label>
+                                            @Html.EditorFor(model => model.TENSP, new { htmlAttributes = new { @class = "form-control form-control-lg", placeholder = "Ví dụ: Giày Nike Air..." } })
+                                            @Html.ValidationMessageFor(model => model.TENSP, "", new { @class = "text-danger small" })
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Loại sản phẩm</label>
+                                                <input list="loaiSPList" name="LOAISP" class="form-control" placeholder="Chọn hoặc nhập mới..." />
+                                                <datalist id="loaiSPList">
+                                                    @if (ViewBag.GoiYLoaiSP != null)
+                                                    {
+                                                        foreach (var loai in ViewBag.GoiYLoaiSP)
+                                                        {
+                                                            <option value="@loai"></option>
+                                                        }
+                                                    }
+                                                </datalist>
+                                                @Html.ValidationMessageFor(model => model.LOAISP, "", new { @class = "text-danger small" })
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Đơn giá (VNĐ) <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.DONGIA, new { htmlAttributes = new { @class = "form-control", type = "number", min = "0", step = "0.01" } })
+                                                @Html.ValidationMessageFor(model => model.DONGIA, "", new { @class = "text-danger small" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card bg-light border-0">
+                                    <div class="card-body">
+                                        <h6 class="text-primary fw-bold mb-3 text-uppercase border-bottom pb-2">Quản lý kho & Nguồn hàng</h6>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Nhà cung cấp <span class="text-danger">*</span></label>
+                                                @Html.DropDownList("MANCC", (IEnumerable<SelectListItem>)ViewBag.ListNCC, "-- Chọn nhà cung cấp --", new { @class = "form-select" })
+                                                @Html.ValidationMessageFor(model => model.MANCC, "", new { @class = "text-danger small" })
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Nhập mã kho <span class="text-danger">*</span></label>
+                                                @Html.EditorFor(model => model.MAKHO, new { htmlAttributes = new { @class = "form-control", type = "text" } })
+                                                @Html.ValidationMessageFor(model => model.MAKHO, "", new { @class = "text-danger small" })
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Nhập địa điểm kho <span class="text-danger">*</span></label>
+                                                <input type="text" name="DIADIEM" class="form-control" />
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Nhập địa điểm xuất kho <span class="text-danger">*</span></label>
+                                                <input type="text" name="DIADIEM_DEN" class="form-control" />
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Nhập ngày nhập kho <span class="text-danger">*</span></label>
+                                                <input type="date" name="NGAYNHAP" class="form-control" />
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Nhập ngày xuất kho <span class="text-danger">*</span></label>
+                                                <input type="date" name="NGAYXUAT" class="form-control" />
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold">Nhập số lượng hàng tồn <span class="text-danger">*</span></label>
+                                                <input type="number" name="SOLUONGHANG" class="form-control" />
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4">
+                                <div class="card h-100">
+                                    <div class="card-header bg-white fw-bold text-center">ẢNH SẢN PHẨM</div>
+                                    <div class="card-body text-center d-flex flex-column justify-content-center align-items-center">
+
+                                        <div class="mb-3 w-100">
+                                            <input type="file" name="HinhAnhUpload" class="form-control" accept="image/*" />
+                                        </div>
+                                        <small class="text-muted fst-italic">Hỗ trợ: .jpg, .png, .jpeg (Max 2MB)</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4 mb-5">
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-primary btn-lg px-5 shadow">
+                                    <i class="bi bi-save"></i> LƯU SẢN PHẨM
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @*@Scripts.Render("~/bundles/jqueryval")*@
+    <script>
+        $(document).ready(function () {
+            // Dùng [name] thay vì id để chắc chắn tìm thấy
+            $('input[name="TENSP"]').focus();
+        });
+
+    </script>
+    <!-- jQuery Validation từ CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+}

@@ -1,0 +1,333 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="QL_BANGIAYModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+  <EntityType Name="CHINHANH">
+    <Key>
+      <PropertyRef Name="MACN" />
+    </Key>
+    <Property Name="MACN" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="TENCN" Type="nvarchar" MaxLength="30" />
+    <Property Name="DIACHI" Type="nvarchar" MaxLength="50" />
+  </EntityType>
+  <EntityType Name="CHITIETHOADON">
+    <Key>
+      <PropertyRef Name="MAHD" />
+      <PropertyRef Name="MASP" />
+    </Key>
+    <Property Name="MAHD" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="MASP" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="SOLUONG" Type="int" />
+    <Property Name="GIASANPHAM" Type="decimal" Precision="8" Scale="2" />
+    <Property Name="THANHTIEN" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+  </EntityType>
+  <EntityType Name="HOADON">
+    <Key>
+      <PropertyRef Name="MAHD" />
+    </Key>
+    <Property Name="MAHD" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="MAKH" Type="char" MaxLength="7" />
+    <Property Name="MANV" Type="char" MaxLength="7" />
+    <Property Name="NGAYLAP" Type="date" />
+    <Property Name="TONGTIEN" Type="decimal" Precision="11" Scale="2" />
+    <Property Name="TRANGTHAI" Type="nvarchar" MaxLength="50" />
+  </EntityType>
+  <EntityType Name="KHACHHANG">
+    <Key>
+      <PropertyRef Name="MAKH" />
+    </Key>
+    <Property Name="MAKH" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="HOTEN" Type="nvarchar" MaxLength="30" />
+    <Property Name="NGAYSINH" Type="datetime" />
+    <Property Name="SDT" Type="char" MaxLength="10" />
+    <Property Name="DIACHI" Type="nvarchar" MaxLength="50" />
+  </EntityType>
+  <EntityType Name="KHUYENMAI">
+    <Key>
+      <PropertyRef Name="MAKM" />
+    </Key>
+    <Property Name="MAKM" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="MASP" Type="char" MaxLength="7" />
+    <Property Name="TENKM" Type="nvarchar" MaxLength="30" />
+    <Property Name="NGAYBD" Type="datetime" />
+    <Property Name="NGAYKT" Type="datetime" />
+    <Property Name="TRANGTHAI" Type="nvarchar" MaxLength="3" />
+    <Property Name="GIAMGIA" Type="decimal" Precision="5" Scale="2" />
+  </EntityType>
+  <EntityType Name="NHACUNGCAP">
+    <Key>
+      <PropertyRef Name="MANCC" />
+    </Key>
+    <Property Name="MANCC" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="TENNCC" Type="nvarchar(max)" />
+    <Property Name="SDT" Type="varchar" MaxLength="10" />
+    <Property Name="EMAIL" Type="varchar" MaxLength="30" />
+  </EntityType>
+  <EntityType Name="NHANVIEN">
+    <Key>
+      <PropertyRef Name="MANV" />
+    </Key>
+    <Property Name="MANV" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="TENNV" Type="nvarchar" MaxLength="30" />
+    <Property Name="GIOITINH" Type="nvarchar" MaxLength="3" />
+    <Property Name="NGAYSINH" Type="datetime" />
+    <Property Name="SDT" Type="char" MaxLength="10" />
+    <Property Name="CCCD" Type="char" MaxLength="12" />
+    <Property Name="DCHINHA" Type="nvarchar" MaxLength="50" />
+    <Property Name="CHUCVU" Type="nvarchar" MaxLength="15" />
+    <Property Name="NGAYVAOLAM" Type="datetime" />
+    <Property Name="MACN" Type="char" MaxLength="7" />
+    <Property Name="MATKHAU" Type="varchar" MaxLength="50" />
+  </EntityType>
+  <EntityType Name="QUANLYKHO">
+    <Key>
+      <PropertyRef Name="MAKHO" />
+    </Key>
+    <Property Name="MAKHO" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="DIADIEM" Type="nvarchar" MaxLength="50" />
+    <Property Name="DIADIEM_DEN" Type="nvarchar" MaxLength="50" />
+    <Property Name="NGAYNHAP" Type="datetime" />
+    <Property Name="NGAYXUAT" Type="datetime" />
+    <Property Name="SOLUONGHANG" Type="int" />
+  </EntityType>
+  <EntityType Name="SANPHAM">
+    <Key>
+      <PropertyRef Name="MASP" />
+    </Key>
+    <Property Name="MASP" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="TENSP" Type="nvarchar" MaxLength="30" />
+    <Property Name="LOAISP" Type="nvarchar" MaxLength="30" />
+    <Property Name="DONGIA" Type="decimal" Precision="8" Scale="2" />
+    <Property Name="MAKHO" Type="char" MaxLength="7" />
+    <Property Name="MANCC" Type="char" MaxLength="7" />
+    <Property Name="HINHANH" Type="nvarchar" MaxLength="100" />
+  </EntityType>
+  <EntityType Name="THETHANHVIEN">
+    <Key>
+      <PropertyRef Name="MATHE" />
+    </Key>
+    <Property Name="MATHE" Type="char" MaxLength="7" Nullable="false" />
+    <Property Name="NGAYCAP" Type="datetime" />
+    <Property Name="LOAITHE" Type="nvarchar" MaxLength="30" />
+    <Property Name="DIEMTICHLUY" Type="int" />
+    <Property Name="MAKH" Type="char" MaxLength="7" />
+  </EntityType>
+  <Association Name="FK__CHITIETHOA__MAHD__75A278F5">
+    <End Role="HOADON" Type="Self.HOADON" Multiplicity="1" />
+    <End Role="CHITIETHOADON" Type="Self.CHITIETHOADON" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="HOADON">
+        <PropertyRef Name="MAHD" />
+      </Principal>
+      <Dependent Role="CHITIETHOADON">
+        <PropertyRef Name="MAHD" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__CHITIETHOA__MASP__76969D2E">
+    <End Role="SANPHAM" Type="Self.SANPHAM" Multiplicity="1" />
+    <End Role="CHITIETHOADON" Type="Self.CHITIETHOADON" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="SANPHAM">
+        <PropertyRef Name="MASP" />
+      </Principal>
+      <Dependent Role="CHITIETHOADON">
+        <PropertyRef Name="MASP" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__HOADON__MAKH__6FE99F9F">
+    <End Role="KHACHHANG" Type="Self.KHACHHANG" Multiplicity="0..1" />
+    <End Role="HOADON" Type="Self.HOADON" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="KHACHHANG">
+        <PropertyRef Name="MAKH" />
+      </Principal>
+      <Dependent Role="HOADON">
+        <PropertyRef Name="MAKH" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__HOADON__MANV__70DDC3D8">
+    <End Role="NHANVIEN" Type="Self.NHANVIEN" Multiplicity="0..1" />
+    <End Role="HOADON" Type="Self.HOADON" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="NHANVIEN">
+        <PropertyRef Name="MANV" />
+      </Principal>
+      <Dependent Role="HOADON">
+        <PropertyRef Name="MANV" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__KHUYENMAI__MASP__5DCAEF64">
+    <End Role="SANPHAM" Type="Self.SANPHAM" Multiplicity="0..1" />
+    <End Role="KHUYENMAI" Type="Self.KHUYENMAI" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="SANPHAM">
+        <PropertyRef Name="MASP" />
+      </Principal>
+      <Dependent Role="KHUYENMAI">
+        <PropertyRef Name="MASP" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__SANPHAM__MAKHO__5629CD9C">
+    <End Role="QUANLYKHO" Type="Self.QUANLYKHO" Multiplicity="0..1" />
+    <End Role="SANPHAM" Type="Self.SANPHAM" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="QUANLYKHO">
+        <PropertyRef Name="MAKHO" />
+      </Principal>
+      <Dependent Role="SANPHAM">
+        <PropertyRef Name="MAKHO" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__SANPHAM__MANCC__571DF1D5">
+    <End Role="NHACUNGCAP" Type="Self.NHACUNGCAP" Multiplicity="0..1" />
+    <End Role="SANPHAM" Type="Self.SANPHAM" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="NHACUNGCAP">
+        <PropertyRef Name="MANCC" />
+      </Principal>
+      <Dependent Role="SANPHAM">
+        <PropertyRef Name="MANCC" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__THETHANHVI__MAKH__6A30C649">
+    <End Role="KHACHHANG" Type="Self.KHACHHANG" Multiplicity="0..1" />
+    <End Role="THETHANHVIEN" Type="Self.THETHANHVIEN" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="KHACHHANG">
+        <PropertyRef Name="MAKH" />
+      </Principal>
+      <Dependent Role="THETHANHVIEN">
+        <PropertyRef Name="MAKH" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_NV_CN">
+    <End Role="CHINHANH" Type="Self.CHINHANH" Multiplicity="0..1" />
+    <End Role="NHANVIEN" Type="Self.NHANVIEN" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="CHINHANH">
+        <PropertyRef Name="MACN" />
+      </Principal>
+      <Dependent Role="NHANVIEN">
+        <PropertyRef Name="MACN" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Function Name="FN_DEMSP_NCC" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="int">
+    <Parameter Name="MANCC" Type="char" Mode="In" />
+  </Function>
+  <Function Name="FN_TENQL" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="nvarchar">
+    <Parameter Name="MACN" Type="char" Mode="In" />
+  </Function>
+  <Function Name="fn_TongDoanhThuTheoNgay" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="decimal">
+    <Parameter Name="Ngay" Type="date" Mode="In" />
+  </Function>
+  <Function Name="fn_TongDoanhThuTheoThang" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="decimal">
+    <Parameter Name="Thang" Type="int" Mode="In" />
+    <Parameter Name="Nam" Type="int" Mode="In" />
+  </Function>
+  <Function Name="FN_XEPLOAITHETV" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="nvarchar">
+    <Parameter Name="DIEM" Type="int" Mode="In" />
+  </Function>
+  <Function Name="FUNC_TINHTUOI" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="true" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" ReturnType="int">
+    <Parameter Name="manv" Type="char" Mode="In" />
+  </Function>
+  <Function Name="SP_ADDNV" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="manv" Type="char" Mode="In" />
+    <Parameter Name="tennv" Type="nvarchar" Mode="In" />
+    <Parameter Name="gioitinh" Type="nvarchar" Mode="In" />
+    <Parameter Name="ngaysinh" Type="datetime" Mode="In" />
+    <Parameter Name="sdt" Type="char" Mode="In" />
+    <Parameter Name="cccd" Type="char" Mode="In" />
+    <Parameter Name="dchinha" Type="nvarchar" Mode="In" />
+    <Parameter Name="chucvu" Type="nvarchar" Mode="In" />
+    <Parameter Name="ngayvaolam" Type="datetime" Mode="In" />
+    <Parameter Name="macn" Type="char" Mode="In" />
+  </Function>
+  <Function Name="SP_BACKUP_DIFF" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+  <Function Name="SP_BACKUP_FULL" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+  <Function Name="SP_BACKUP_LOG" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+  <Function Name="SP_CAPNHAT_DIEM" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="MAKH" Type="char" Mode="In" />
+    <Parameter Name="SOTIEN" Type="decimal" Mode="In" />
+  </Function>
+  <Function Name="SP_CAPNHAT_NCC" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="MANCC" Type="char" Mode="In" />
+    <Parameter Name="SDT" Type="varchar" Mode="In" />
+    <Parameter Name="EMAIL" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="sp_CapNhatChiTietHD" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="MAHD" Type="char" Mode="In" />
+    <Parameter Name="MASP" Type="char" Mode="In" />
+    <Parameter Name="SOLUONG" Type="int" Mode="In" />
+    <Parameter Name="GIASANPHAM" Type="decimal" Mode="In" />
+  </Function>
+  <Function Name="SP_THEM_KHACHHANG" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="MAKH" Type="char" Mode="In" />
+    <Parameter Name="HOTEN" Type="nvarchar" Mode="In" />
+    <Parameter Name="NGAYSINH" Type="datetime" Mode="In" />
+    <Parameter Name="SDT" Type="char" Mode="In" />
+    <Parameter Name="DIACHI" Type="nvarchar" Mode="In" />
+  </Function>
+  <Function Name="sp_ThemHoaDon_ChiTiet" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="MAHD" Type="char" Mode="In" />
+    <Parameter Name="MAKH" Type="char" Mode="In" />
+    <Parameter Name="MANV" Type="char" Mode="In" />
+    <Parameter Name="MASP" Type="char" Mode="In" />
+    <Parameter Name="SOLUONG" Type="int" Mode="In" />
+    <Parameter Name="GIASANPHAM" Type="decimal" Mode="In" />
+  </Function>
+  <EntityContainer Name="QL_BANGIAYModelStoreContainer">
+    <EntitySet Name="CHINHANH" EntityType="Self.CHINHANH" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="CHITIETHOADON" EntityType="Self.CHITIETHOADON" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="HOADON" EntityType="Self.HOADON" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="KHACHHANG" EntityType="Self.KHACHHANG" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="KHUYENMAI" EntityType="Self.KHUYENMAI" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="NHACUNGCAP" EntityType="Self.NHACUNGCAP" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="NHANVIEN" EntityType="Self.NHANVIEN" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="QUANLYKHO" EntityType="Self.QUANLYKHO" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="SANPHAM" EntityType="Self.SANPHAM" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="THETHANHVIEN" EntityType="Self.THETHANHVIEN" Schema="dbo" store:Type="Tables" />
+    <AssociationSet Name="FK__CHITIETHOA__MAHD__75A278F5" Association="Self.FK__CHITIETHOA__MAHD__75A278F5">
+      <End Role="HOADON" EntitySet="HOADON" />
+      <End Role="CHITIETHOADON" EntitySet="CHITIETHOADON" />
+    </AssociationSet>
+    <AssociationSet Name="FK__CHITIETHOA__MASP__76969D2E" Association="Self.FK__CHITIETHOA__MASP__76969D2E">
+      <End Role="SANPHAM" EntitySet="SANPHAM" />
+      <End Role="CHITIETHOADON" EntitySet="CHITIETHOADON" />
+    </AssociationSet>
+    <AssociationSet Name="FK__HOADON__MAKH__6FE99F9F" Association="Self.FK__HOADON__MAKH__6FE99F9F">
+      <End Role="KHACHHANG" EntitySet="KHACHHANG" />
+      <End Role="HOADON" EntitySet="HOADON" />
+    </AssociationSet>
+    <AssociationSet Name="FK__HOADON__MANV__70DDC3D8" Association="Self.FK__HOADON__MANV__70DDC3D8">
+      <End Role="NHANVIEN" EntitySet="NHANVIEN" />
+      <End Role="HOADON" EntitySet="HOADON" />
+    </AssociationSet>
+    <AssociationSet Name="FK__KHUYENMAI__MASP__5DCAEF64" Association="Self.FK__KHUYENMAI__MASP__5DCAEF64">
+      <End Role="SANPHAM" EntitySet="SANPHAM" />
+      <End Role="KHUYENMAI" EntitySet="KHUYENMAI" />
+    </AssociationSet>
+    <AssociationSet Name="FK__SANPHAM__MAKHO__5629CD9C" Association="Self.FK__SANPHAM__MAKHO__5629CD9C">
+      <End Role="QUANLYKHO" EntitySet="QUANLYKHO" />
+      <End Role="SANPHAM" EntitySet="SANPHAM" />
+    </AssociationSet>
+    <AssociationSet Name="FK__SANPHAM__MANCC__571DF1D5" Association="Self.FK__SANPHAM__MANCC__571DF1D5">
+      <End Role="NHACUNGCAP" EntitySet="NHACUNGCAP" />
+      <End Role="SANPHAM" EntitySet="SANPHAM" />
+    </AssociationSet>
+    <AssociationSet Name="FK__THETHANHVI__MAKH__6A30C649" Association="Self.FK__THETHANHVI__MAKH__6A30C649">
+      <End Role="KHACHHANG" EntitySet="KHACHHANG" />
+      <End Role="THETHANHVIEN" EntitySet="THETHANHVIEN" />
+    </AssociationSet>
+    <AssociationSet Name="FK_NV_CN" Association="Self.FK_NV_CN">
+      <End Role="CHINHANH" EntitySet="CHINHANH" />
+      <End Role="NHANVIEN" EntitySet="NHANVIEN" />
+    </AssociationSet>
+  </EntityContainer>
+</Schema>

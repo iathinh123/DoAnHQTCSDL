@@ -1,0 +1,1105 @@
+CREATE DATABASE QL_BANGIAY
+USE QL_BANGIAY
+GO
+
+--TẠO BẢNG CHI NHÁNH
+CREATE TABLE CHINHANH
+(
+	MACN CHAR(7) NOT NULL PRIMARY KEY,
+	TENCN NVARCHAR(30) CHECK (LEN(TENCN) > 0),
+	DIACHI NVARCHAR(50) CHECK (LEN(DIACHI) > 0),
+)
+
+--TẠO BẢNG NHÂN VIÊN
+CREATE TABLE NHANVIEN
+(
+	MANV CHAR(7) NOT NULL PRIMARY KEY,
+	TENNV NVARCHAR(30) DEFAULT N'Không xác định',
+	GIOITINH NVARCHAR(3) CHECK (GIOITINH IN (N'Nữ', N'Nam')),
+	NGAYSINH DATETIME CHECK (DATEDIFF(YEAR, NGAYSINH, GETDATE()) >= 18),
+	SDT CHAR(10) UNIQUE,
+	CCCD CHAR(12) UNIQUE,
+	DCHINHA NVARCHAR(50) DEFAULT N'Không xác định',
+	CHUCVU NVARCHAR(15) DEFAULT N'Không xác định',
+	NGAYVAOLAM DATETIME CHECK (NGAYVAOLAM <= GETDATE()),
+	MACN CHAR(7),
+	CONSTRAINT FK_NV_CN FOREIGN KEY (MACN) REFERENCES CHINHANH(MACN)
+)
+GO
+--TẠO BẢNG QUẢN LÝ KHO
+CREATE TABLE QUANLYKHO
+(
+	MAKHO CHAR(7) NOT NULL PRIMARY KEY,
+	DIADIEM NVARCHAR(50) DEFAULT N'Không xác định',
+	DIADIEM_DEN NVARCHAR(50) DEFAULT N'Không xác định',
+	NGAYNHAP DATETIME DEFAULT GETDATE(),
+	NGAYXUAT DATETIME DEFAULT GETDATE(),
+	SOLUONGHANG INT CHECK (SOLUONGHANG >= 0) DEFAULT 0
+)
+
+GO
+--TẠO BẢNG NHÀ CUNG CẤP
+CREATE TABLE NHACUNGCAP
+(
+	MANCC CHAR(7) NOT NULL PRIMARY KEY,
+	TENNCC NVARCHAR(MAX) CHECK (LEN(TENNCC) > 0),
+	SDT VARCHAR(10) CHECK (SDT LIKE '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+	EMAIL VARCHAR(30) CHECK (EMAIL LIKE '%@%'),
+)
+GO
+--TẠO BẢNG SẢN PHẨM
+CREATE TABLE SANPHAM
+(
+	MASP CHAR(7) NOT NULL PRIMARY KEY,
+	TENSP NVARCHAR(30) DEFAULT N'Không xác định',
+	LOAISP NVARCHAR(30) DEFAULT N'Không xác định',
+	DONGIA DECIMAL(8,2) CHECK (DONGIA >= 0) DEFAULT 0,
+	MAKHO CHAR(7),
+	MANCC CHAR(7),
+	FOREIGN KEY (MAKHO) REFERENCES QUANLYKHO(MAKHO),
+	FOREIGN KEY (MANCC) REFERENCES NHACUNGCAP(MANCC)
+)
+GO
+--TẠO BẢNG KHUYẾN MÃI
+CREATE TABLE KHUYENMAI
+(
+	MAKM CHAR(7) NOT NULL PRIMARY KEY,
+	MASP CHAR(7),
+	TENKM NVARCHAR(30) DEFAULT N'Không xác định',
+	NGAYBD DATETIME,	
+	NGAYKT DATETIME,
+	TRANGTHAI NVARCHAR(3) CHECK (TRANGTHAI IN (N'Còn', N'Hết')),
+	GIAMGIA DECIMAL(5,2) CHECK (GIAMGIA BETWEEN 0 AND 100),
+	CONSTRAINT CHECK_NGAYKT CHECK (NGAYBD <= NGAYKT),
+	FOREIGN KEY (MASP) REFERENCES SANPHAM(MaSP)
+)
+GO
+
+--TẠO BẢNG KHÁCH HÀNG
+CREATE TABLE KHACHHANG
+(
+	MAKH CHAR(7) NOT NULL PRIMARY KEY,
+	HOTEN NVARCHAR(30) DEFAULT N'Không xác định',
+	NGAYSINH DATETIME CHECK (NGAYSINH < GETDATE()),
+	SDT CHAR(10) UNIQUE,
+	DIACHI NVARCHAR(50) DEFAULT N'Không xác định'
+)
+GO
+--TẠO BẢNG THẺ THÀNH VIÊN
+CREATE TABLE THETHANHVIEN
+(
+	MATHE CHAR(7) NOT NULL PRIMARY KEY,
+	NGAYCAP DATETIME DEFAULT GETDATE(),
+	LOAITHE NVARCHAR(30) CHECK (LOAITHE IN (N'Kim Cương',N'Vàng',N'Bạc',N'Đồng')),
+	DIEMTICHLUY INT DEFAULT 0 CHECK(DIEMTICHLUY >=0),
+	MAKH CHAR(7),
+	FOREIGN KEY (MAKH) REFERENCES KHACHHANG(MAKH)
+)
+GO
+--TẠO BẢNG HÓA ĐƠN
+CREATE TABLE HOADON
+(
+	MAHD CHAR(7) NOT NULL PRIMARY KEY,
+	MAKH CHAR(7),
+	MANV CHAR(7),
+	NGAYLAP DATE DEFAULT GETDATE(),
+	TONGTIEN DECIMAL(11,2) DEFAULT 0 CHECK (TONGTIEN >= 0),
+	FOREIGN KEY (MAKH) REFERENCES KHACHHANG(MAKH),
+	FOREIGN KEY (MANV) REFERENCES NHANVIEN(MANV)
+)
+GO
+--TẠO BẢNG CHI TIẾT HÓA ĐƠN
+CREATE TABLE CHITIETHOADON
+(
+	MAHD CHAR(7) NOT NULL,
+	MASP CHAR(7),
+	SOLUONG INT CHECK (SOLUONG > 0),
+	GIASANPHAM DECIMAL(8,2) CHECK (GIASANPHAM >= 0),
+	PRIMARY KEY (MAHD, MASP),
+	FOREIGN KEY (MAHD) REFERENCES HOADON(MAHD),
+	FOREIGN KEY (MASP) REFERENCES SANPHAM(MASP)
+)
+GO
+
+-- BẢNG CHI NHÁNH
+INSERT INTO CHINHANH VALUES
+('CN00001', N'Chi nhánh HN1', N'123 Trần Duy Hưng'),
+('CN00002', N'Chi nhánh HCM1', N'45 Lê Lợi'),
+('CN00003', N'Chi nhánh ĐN1', N'67 Nguyễn Văn Linh'),
+('CN00004', N'Chi nhánh HP1', N'89 Điện Biên Phủ'),
+('CN00005', N'Chi nhánh HN2', N'101 Giải Phóng'),
+('CN00006', N'Chi nhánh HCM2', N'202 Nguyễn Huệ'),
+('CN00007', N'Chi nhánh Cần Thơ1', N'303 30/4'),
+('CN00008', N'Chi nhánh HN3', N'404 Tây Sơn'),
+('CN00009', N'Chi nhánh ĐN2', N'505 Hoàng Diệu'),
+('CN00010', N'Chi nhánh HCM3', N'606 Cách Mạng Tháng 8')
+
+SELECT * FROM CHINHANH
+-- BẢNG NHÂN VIÊN
+INSERT INTO NHANVIEN VALUES
+('NV00001', N'Nguyễn Văn Hậu', N'Nam', '1990-05-10', '0901234567', '012345678901', N'Hà Nội', N'Quản lý', '2015-01-10', 'CN00001'),
+('NV00002', N'Trần Thị Bình', N'Nữ', '1995-07-12', '0912345678', '012345678902', N'HCM', N'Nhân viên', '2018-03-12', 'CN00002'),
+('NV00003', N'Lê Văn An', N'Nam', '1988-09-22', '0923456789', '012345678903', N'Đà Nẵng', N'Thủ kho', '2016-05-15', 'CN00001'),
+('NV00004', N'Phạm Thị Diệu Nhi', N'Nữ', '1992-11-30', '0934567890', '012345678904', N'Hà Nội', N'Kế toán', '2017-02-20', 'CN00005'),
+('NV00005', N'Nguyễn Phước Tuấn', N'Nam', '1985-03-05', '0945678901', '012345678905', N'HCM', N'Nhân viên', '2014-07-01', 'CN00006'),
+('NV00006', N'Trần Thanh An', N'Nam', '1993-08-18', '0956789012', '012345678906', N'Hải Phòng', N'Nhân viên', '2019-10-10', 'CN00008'),
+('NV00007', N'Lê Thị Trà My', N'Nữ', '1996-12-25', '0967890123', '012345678907', N'HCM', N'Nhân viên', '2020-01-01', 'CN00010'),
+('NV00008', N'Phạm Thái Hòa', N'Nam', '1987-04-14', '0978901234', '012345678908', N'Cần Thơ', N'Thủ kho', '2015-05-05', 'CN00009'),
+('NV00009', N'Nguyễn Thị Thúy Hồng', N'Nữ', '1994-06-09', '0989012345', '012345678909', N'Hà Nội', N'Nhân viên', '2021-03-03', 'CN00003'),
+('NV00010', N'Nguyễn Duy Lợi', N'Nam', '1989-02-19', '0990123456', '012345678910', N'Đà Nẵng', N'Quản lý', '2013-09-09', 'CN00002')
+SELECT * FROM NHANVIEN
+-- BẢNG QUẢN LÝ KHO
+INSERT INTO QUANLYKHO VALUES
+('MKH0001', N'Hà Nội', N'HCM', '2022-01-01', '2022-01-05', 100),
+('MKH0002', N'HCM', N'Đà Nẵng', '2022-02-01', '2022-02-05', 200),
+('MKH0003', N'Đà Nẵng', N'Hà Nội', '2022-03-01', '2022-03-05', 150),
+('MKH0004', N'Hải Phòng', N'Cần Thơ', '2022-04-01', '2022-04-05', 120),
+('MKH0005', N'Hà Nội', N'HCM', '2022-05-01', '2022-05-05', 180),
+('MKH0006', N'HCM', N'Đà Nẵng', '2022-06-01', '2022-06-05', 90),
+('MKH0007', N'Cần Thơ', N'Hà Nội', '2022-07-01', '2022-07-05', 75),
+('MKH0008', N'Hà Nội', N'Hải Phòng', '2022-08-01', '2022-08-05', 220),
+('MKH0009', N'Đà Nẵng', N'HCM', '2022-09-01', '2022-09-05', 160),
+('MKH0010', N'HCM', N'Cần Thơ', '2022-10-01', '2022-10-05', 140)
+SELECT * FROM QUANLYKHO
+-- BẢNG NHÀ CUNG CẤP
+INSERT INTO NHACUNGCAP VALUES
+('NCC0001', N'Công ty TNHH Nike Việt Nam', '0285415555', 'contact@nike-vn.com'),
+('NCC0002', N'Công ty TNHH Adidas Việt Nam', '0283920433', 'support@adidas.vn'),
+('NCC0003', N'Công ty TNHH Converse Việt Nam', '0283812345', 'support@converse.vn'),
+('NCC0004', N'Công ty TNHH Vans Việt Nam', '0285416000', 'info@vans-vn.com'),
+('NCC0005', N'Công ty TNHH Balenciaga Việt Nam', '0283516222', 'support@balenciaga-vn.com'),
+('NCC0006', N'Công ty TNHH Gucci Việt Nam', '0274383133', 'contact@gucci-vn.com'),
+('NCC0007', N'Công ty TNHH Puma Việt Nam', '0283933221', 'info@puma-vn.com'),
+('NCC0008', N'Công ty TNHH Ananas Việt Nam', '1900636630', 'contact@ananas.vn'),
+('NCC0009', N'Công ty TNHH MLB Việt Nam', '0283890760', 'support@mlb-vn.com'),
+('NCC0010', N'Công ty TNHH Crocs Việt Nam', '0243864332', 'contact@crocs-vn.com');
+SELECT * FROM NHACUNGCAP
+-- BẢNG SẢN PHẨM
+INSERT INTO SANPHAM VALUES
+('SP00001', N'Giày Nike Air', N'Thể thao', 250000, 'MKH0001', 'NCC0001'),
+('SP00002', N'Giày Adidas Ultra', N'Thể thao', 220000, 'MKH0002', 'NCC0002'),
+('SP00003', N'Giày Converse', N'Casual', 120000, 'MKH0003', 'NCC0003'),
+('SP00004', N'Giày Vans Old Skool', N'Casual', 130000, 'MKH0004', 'NCC0004'),
+('SP00005', N'Giày Balenciaga', N'Sang trọng', 800000, 'MKH0005', 'NCC0005'),
+('SP00006', N'Giày Gucci Ace', N'Sang trọng', 950000, 'MKH0006', 'NCC0006'),
+('SP00007', N'Giày Jordan 1', N'Thể thao', 550000, 'MKH0007', 'NCC0007'),
+('SP00008', N'Giày Puma RS-X', N'Thể thao', 200000, 'MKH0008', 'NCC0008'),
+('SP00009', N'Giày MLB Chunky', N'Casual', 180000, 'MKH0009', 'NCC0009'),
+('SP00010', N'Giày Crocs Classic', N'Casual', 700000, 'MKH0010', 'NCC0010')
+SELECT * FROM SANPHAM
+-- BẢNG KHUYẾN MÃI
+INSERT INTO KHUYENMAI VALUES
+('KM00001', 'SP00001', N'Giảm giá Nike', '2025-09-01', '2025-09-30', N'Còn', 10),
+('KM00002', 'SP00002', N'Giảm giá Adidas', '2025-08-01', '2025-08-31', N'Hết', 15),
+('KM00003', 'SP00003', N'Giảm giá Converse', '2025-09-05', '2025-09-20', N'Còn', 5),
+('KM00004', 'SP00004', N'Giảm giá Vans', '2025-07-01', '2025-07-15', N'Hết', 20),
+('KM00005', 'SP00005', N'Giảm giá Balenciaga', '2025-09-10', '2025-09-25', N'Còn', 25),
+('KM00006', 'SP00006', N'Giảm giá Gucci', '2025-06-01', '2025-06-15', N'Hết', 30),
+('KM00007', 'SP00007', N'Giảm giá Jordan', '2025-09-01', '2025-09-18', N'Còn', 12),
+('KM00008', 'SP00008', N'Giảm giá Puma', '2025-08-10', '2025-08-25', N'Hết', 18),
+('KM00009', 'SP00009', N'Giảm giá MLB', '2025-09-15', '2025-09-28', N'Còn', 8),
+('KM00010', 'SP00010', N'Giảm giá Crocs', '2025-09-05', '2025-09-19', N'Còn', 5)
+
+SELECT * FROM KHUYENMAI
+-- BẢNG KHÁCH HÀNG
+INSERT INTO KHACHHANG VALUES
+('KH00001', N'Nguyễn Thị Thúy Lành', '1990-01-01', '0901111222', N'Hà Nội'),
+('KH00002', N'Trần Thị Yến Vy', '1995-02-02', '0912222333', N'HCM'),
+('KH00003', N'Lê Thanh Nghĩa', '1988-03-03', '0923333444', N'Đà Nẵng'),
+('KH00004', N'Nguyễn Ngọc Tường Vi', '1992-04-04', '0934444555', N'Hải Phòng'),
+('KH00005', N'Đỗ Gia Thịnh', '1985-05-05', '0945555666', N'Cần Thơ'),
+('KH00006', N'Nguyễn Thái Bảo', '1993-06-06', '0956666777', N'Hà Nội'),
+('KH00007', N'Đặng Duy Lợi', '1996-07-07', '0967777888', N'HCM'),
+('KH00008', N'Nguyễn Thị Thúy An', '1987-08-08', '0978888999', N'Đà Nẵng'),
+('KH00009', N'Nguyễn Duy Khánh', '1994-09-09', '0989999000', N'Hà Nội'),
+('KH00010', N'Nguyễn Nhật Phát', '1989-10-10', '0990000111', N'HCM')
+SELECT * FROM KHACHHANG
+-- BẢNG THẺ THÀNH VIÊN
+INSERT INTO THETHANHVIEN VALUES
+('THE0001', '2025-01-01', N'Kim Cương', 1500, 'KH00001'),
+('THE0002', '2025-02-01', N'Vàng', 800, 'KH00002'),
+('THE0003', '2025-03-01', N'Bạc', 500, 'KH00003'),
+('THE0004', '2025-04-01', N'Đồng', 200, 'KH00004'),
+('THE0005', '2025-05-01', N'Vàng', 1000, 'KH00005'),
+('THE0006', '2025-06-01', N'Kim Cương', 2000, 'KH00006'),
+('THE0007', '2025-07-01', N'Bạc', 600, 'KH00007'),
+('THE0008', '2025-08-01', N'Đồng', 300, 'KH00008'),
+('THE0009', '2025-09-01', N'Vàng', 875, 'KH00009'),
+('THE0010', '2025-09-10', N'Kim Cương', 2390, 'KH00010');
+SELECT * FROM THETHANHVIEN
+
+-- BẢNG HÓA ĐƠN
+INSERT INTO HOADON VALUES
+('HD00001', 'KH00001', 'NV00001', '2025-09-01', 0),
+('HD00002', 'KH00002', 'NV00002', '2025-09-02', 0),
+('HD00003', 'KH00003', 'NV00003', '2025-09-03', 0),
+('HD00004', 'KH00004', 'NV00004', '2025-09-04', 0),
+('HD00005', 'KH00005', 'NV00005', '2025-09-05', 0),
+('HD00006', 'KH00006', 'NV00006', '2025-09-06', 0),
+('HD00007', 'KH00007', 'NV00007', '2025-09-07', 0),
+('HD00008', 'KH00008', 'NV00008', '2025-09-08', 0),
+('HD00009', 'KH00009', 'NV00009', '2025-09-09', 0),
+('HD00010', 'KH00010', 'NV00010', '2025-09-10', 0)
+SELECT * FROM HOADON
+-- BẢNG CHI TIẾT HÓA ĐƠN
+INSERT INTO CHITIETHOADON VALUES
+('HD00001', 'SP00001', 2, 250000),
+('HD00002', 'SP00002', 1, 220000),
+('HD00003', 'SP00003', 3, 120000),
+('HD00004', 'SP00004', 2, 130000),
+('HD00005', 'SP00005', 1, 800000),
+('HD00006', 'SP00006', 2, 950000),
+('HD00007', 'SP00007', 1, 550000),
+('HD00008', 'SP00008', 2, 200000),
+('HD00009', 'SP00009', 1, 180000),
+('HD00010', 'SP00010', 3, 700000)
+SELECT * FROM CHITIETHOADON
+
+ALTER TABLE CHITIETHOADON
+ADD THANHTIEN DECIMAL(18, 2) NOT NULL DEFAULT 0;
+ALTER TABLE SANPHAM
+ADD HINHANH NVARCHAR(100);
+GO
+
+-- 2. Cập nhật tên file ảnh cho từng sản phẩm
+-- (Dữ liệu dựa trên danh sách SP và file ảnh bạn cung cấp)
+
+UPDATE SANPHAM SET HINHANH = 'anh13.jpg' WHERE MASP = 'SP00001'; -- Giày Nike
+UPDATE SANPHAM SET HINHANH = 'anh8.jpg'  WHERE MASP = 'SP00002'; -- Giày Adidas
+UPDATE SANPHAM SET HINHANH = 'anh2.jpg'  WHERE MASP = 'SP00003'; -- Giày Converse
+UPDATE SANPHAM SET HINHANH = 'anh9.jpg'  WHERE MASP = 'SP00004'; -- Giày Vans
+UPDATE SANPHAM SET HINHANH = 'anh5.jpg'  WHERE MASP = 'SP00005'; -- Giày Balenciaga
+UPDATE SANPHAM SET HINHANH = 'anh7.jpg'  WHERE MASP = 'SP00006'; -- Giày Gucci
+UPDATE SANPHAM SET HINHANH = 'anh10.jpg' WHERE MASP = 'SP00007'; -- Giày Jordan
+UPDATE SANPHAM SET HINHANH = 'anh3.jpg'  WHERE MASP = 'SP00008'; -- Giày Puma
+UPDATE SANPHAM SET HINHANH = 'anh6.jpg'  WHERE MASP = 'SP00009'; -- Giày MLB
+UPDATE SANPHAM SET HINHANH = 'anh4.jpg'  WHERE MASP = 'SP00010'; -- Giày Crocs
+
+
+-- Thêm cột MATKHAU vào bảng NHANVIEN
+ALTER TABLE NHANVIEN
+ADD MATKHAU VARCHAR(50) DEFAULT '123';
+
+-- Cập nhật dữ liệu cho các dòng cũ (để chắc chắn không bị NULL)
+UPDATE NHANVIEN SET MATKHAU = '123' WHERE MATKHAU IS NULL;x
+
+ALTER TABLE HOADON ADD TRANGTHAI NVARCHAR(50) DEFAULT N'Chưa giao';
+--STORED PROCEDURE - Thêm nhân viên, tự kiểm tra trùng SDT & CCCD
+CREATE PROC SP_ADDNV @manv CHAR(7), @tennv NVARCHAR(30), @gioitinh NVARCHAR(3), 
+					 @ngaysinh DATETIME, @sdt CHAR(10), @cccd CHAR(12), @dchinha NVARCHAR(50),
+					 @chucvu NVARCHAR(15), @ngayvaolam DATETIME, @macn CHAR(7)
+AS 
+BEGIN
+	IF EXISTS (SELECT * FROM NHANVIEN WHERE SDT = @sdt AND CCCD = @cccd)
+		BEGIN
+			PRINT N'Lỗi: Số điện thoại hoặc CCCD đã tồn tại!';
+			RETURN;
+		END
+	INSERT INTO NHANVIEN VALUES(@manv, @tennv, @gioitinh, @ngaysinh, @sdt, @cccd, @dchinha, @chucvu, @ngayvaolam, @macn)
+	PRINT N'Thêm nhân viên thành công!';
+END
+--STORED PROCEDURE - Chạy thủ tục thêm nhân viên 
+EXEC SP_ADDNV @manv ='NV00011', @tennv = N'Lý An Nhã', @gioitinh = N'Nữ', 
+			  @ngaysinh = '2003-07-23', @sdt = '0379702889', @cccd = '075405021749',
+			  @dchinha = N'Bình Thuận', @chucvu = N'Nhân viên', @ngayvaolam = '2024/09/19', @macn = 'CN00003'
+SELECT * FROM NHANVIEN
+
+--FUNCTION - Tính tuổi nhân viên, khi nhập vào mã nhân viên
+CREATE FUNCTION FUNC_TINHTUOI (@manv CHAR(7))
+RETURNS INT
+AS
+BEGIN
+    DECLARE @ngaysinh DATETIME, @tuoi INT
+    SELECT @ngaysinh = NGAYSINH 
+    FROM NHANVIEN 
+    WHERE MANV = @manv
+    SET @tuoi = DATEDIFF(YEAR, @ngaysinh, GETDATE())
+    IF (MONTH(@ngaysinh) > MONTH(GETDATE()))
+        OR (MONTH(@ngaysinh) = MONTH(GETDATE()) AND DAY(@ngaysinh) > DAY(GETDATE()))
+        SET @tuoi = @tuoi - 1
+    RETURN @tuoi
+END
+
+--FUNCTION - Chạy hàm tính tuổi nhân viên, khi nhập vào mã nhân viên
+SELECT dbo.FUNC_TINHTUOI('NV00010') AS TUOI;
+
+--TRIGGER - Không cho thêm khuyến mãi có % giảm giá > 70
+CREATE TRIGGER TRG_KhuyenMai_GiamGia
+ON KHUYENMAI
+FOR INSERT, UPDATE
+AS
+BEGIN
+    IF EXISTS (SELECT * FROM INSERTED WHERE GIAMGIA > 70)
+    BEGIN
+        PRINT N'Lỗi: Giảm giá tối đa là 70%!';
+        ROLLBACK TRANSACTION;
+    END
+END
+
+--TRIGGER - Kiểm tra
+INSERT INTO KHUYENMAI VALUES
+('KM00011', 'SP00001', N'Giảm giá Nike', '2025-09-01', '2025-09-30', N'Còn', 80)
+
+--CURSOR - Tăng + 10% điểm thích lũy cho khách hàng có đơn trong tháng này
+DECLARE @makh CHAR(7), @tong FLOAT
+DECLARE CURSOR_TIEN CURSOR
+FOR
+	SELECT MAKH, SUM(TONGTIEN) AS TongChi
+	FROM HOADON
+	WHERE MONTH(NGAYLAP) = 8
+	GROUP BY MAKH
+OPEN CURSOR_TIEN
+FETCH NEXT FROM CURSOR_TIEN INTO @makh, @tong
+WHILE @@FETCH_STATUS = 0
+	BEGIN
+		PRINT N'Khách ' + @makh + N' đã chi ' + CAST(@tong AS NVARCHAR(20)) + N' trong tháng 8';
+		FETCH NEXT FROM CURSOR_TIEN INTO @makh, @tong
+	END
+CLOSE CURSOR_TIEN
+DEALLOCATE CURSOR_TIEN
+
+--Thêm hóa đơn và chi tiết hóa đơn
+CREATE PROC sp_ThemHoaDon_ChiTiet 
+    @MAHD CHAR(7),
+    @MAKH CHAR(7),
+    @MANV CHAR(7),
+    @MASP CHAR(7),
+    @SOLUONG INT,
+    @GIASANPHAM DECIMAL(8,2)
+AS
+BEGIN
+    BEGIN TRY
+        BEGIN TRAN;
+
+        -- Thêm hóa đơn
+        INSERT INTO HOADON(MAHD, MAKH, MANV, NGAYLAP, TONGTIEN)
+        VALUES (@MAHD, @MAKH, @MANV, GETDATE(), 0);
+
+        -- Thêm chi tiết hóa đơn
+        INSERT INTO CHITIETHOADON(MAHD, MASP, SOLUONG, GIASANPHAM)
+        VALUES (@MAHD, @MASP, @SOLUONG, @GIASANPHAM);
+
+        COMMIT TRAN;
+
+        PRINT N'Thêm hóa đơn và chi tiết thành công.';
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRAN;
+        PRINT N'Lỗi: ' + ERROR_MESSAGE();
+    END CATCH
+END;
+
+GO
+EXEC sp_ThemHoaDon_ChiTiet 'HD00011', 'KH00001', 'NV00001', 'SP00003', 2, 120000;
+SELECT * FROM HOADON
+SELECT * FROM CHITIETHOADON
+
+--Cập nhật chi tiết hóa đơn
+CREATE PROC sp_CapNhatChiTietHD @MAHD CHAR(7),
+    @MASP CHAR(7),
+    @SOLUONG INT,
+    @GIASANPHAM DECIMAL(8,2)
+AS
+BEGIN
+    UPDATE CHITIETHOADON
+    SET SOLUONG = @SOLUONG,
+        GIASANPHAM = @GIASANPHAM
+    WHERE MAHD = @MAHD AND MASP = @MASP;
+END;
+GO
+EXEC sp_CapNhatChiTietHD
+    @MAHD = 'HD00010',
+    @MASP = 'SP00010',
+    @SOLUONG = 3,
+    @GIASANPHAM = 120000;
+SELECT *
+FROM CHITIETHOADON
+WHERE MAHD = 'HD00010' AND MASP = 'SP00010';
+
+--2.Function
+--Tính doanh thu theo ngày
+CREATE FUNCTION fn_TongDoanhThuTheoNgay (@Ngay DATE)
+RETURNS DECIMAL(15,2)
+AS
+BEGIN
+    DECLARE @Tong DECIMAL(15,2);
+    SELECT @Tong = SUM(TONGTIEN)
+    FROM HOADON
+    WHERE NGAYLAP = @Ngay;
+    RETURN ISNULL(@Tong, 0);
+END;
+GO
+SELECT dbo.fn_TongDoanhThuTheoNgay('2025-09-05') AS DoanhThuNgay;	
+--Tính doanh thu theo tháng
+CREATE FUNCTION fn_TongDoanhThuTheoThang (@Thang INT, @Nam INT)
+RETURNS DECIMAL(15,2)
+AS
+BEGIN
+    DECLARE @Tong DECIMAL(15,2);
+    SELECT @Tong = SUM(TONGTIEN)
+    FROM HOADON
+    WHERE MONTH(NGAYLAP) = @Thang AND YEAR(NGAYLAP) = @Nam;
+    RETURN ISNULL(@Tong, 0);
+END;
+GO
+SELECT dbo.fn_TongDoanhThuTheoThang(9, 2025) AS DoanhThuThang9;
+--Trigger
+--Cập nhật tổng tiền trong CHITIETHD
+CREATE TRIGGER trg_UpdateTongTien
+ON CHITIETHOADON
+AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    UPDATE HOADON
+    SET TONGTIEN = (
+        SELECT SUM(SOLUONG * GIASANPHAM)
+        FROM CHITIETHOADON CTHD
+        WHERE CTHD.MAHD = HOADON.MAHD
+    )
+    WHERE MAHD IN (
+        SELECT MAHD FROM INSERTED
+        UNION
+        SELECT MAHD FROM DELETED
+    );
+END;
+GO
+
+SELECT * FROM HOADON WHERE MAHD = 'HD00001';
+
+--THEM CHITIETHOADON MOI
+INSERT INTO CHITIETHOADON (MAHD, MASP, SOLUONG, GIASANPHAM)
+VALUES ('HD00011', 'SP00002', 2, 220000);
+
+--KIEM TRA LAI HOADON
+SELECT MAHD, TONGTIEN FROM HOADON WHERE MAHD = 'HD00011';
+--CAP NHAT SO LUONG
+UPDATE CHITIETHOADON
+SET SOLUONG = 3
+WHERE MAHD = 'HD00011' AND MASP = 'SP00002';
+
+--XOA CHITIETHD
+DELETE FROM CHITIETHOADON
+WHERE MAHD = 'HD00011' AND MASP = 'SP00002';
+--4.Cursor
+--Duyệt danh sách hóa đơn
+DECLARE @MAHD CHAR(7), @TONG DECIMAL(15,2)
+DECLARE cur_HoaDon CURSOR FOR
+SELECT MAHD, TONGTIEN FROM HOADON
+OPEN cur_HoaDon;
+FETCH NEXT FROM cur_HoaDon INTO @MAHD, @TONG;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    PRINT N'Mã hóa đơn: ' + @MAHD + N' | Tổng tiền: ' + CAST(@TONG AS NVARCHAR(20))
+    FETCH NEXT FROM cur_HoaDon INTO @MAHD, @TONG
+END;
+CLOSE cur_HoaDon
+DEALLOCATE cur_HoaDon
+GO
+
+--FUNCTION: TRẢ VỀ TÊN NGƯỜI QUẢN LÝ CHI NHÁNH
+CREATE FUNCTION FN_TENQL (@MACN CHAR(7))
+RETURNS NVARCHAR(30)
+AS
+BEGIN
+    DECLARE @TEN NVARCHAR(30);
+
+    SELECT TOP 1 @TEN = NV.TENNV
+    FROM NHANVIEN NV
+    JOIN CHINHANH CN ON NV.MACN = CN.MACN
+    WHERE CN.MACN = @MACN;
+
+    RETURN @TEN;
+END;
+
+SELECT dbo.FN_TENQL('CN00001');
+
+
+-- CURSOR: DUYỆT QUA CÁC CHI NHÁNH ĐỂ IN RA TÊN VÀ ĐỊA CHỈ
+DECLARE @TENCN NVARCHAR(30), @DIACHI NVARCHAR(50)
+
+DECLARE CUR_CHINHANH CURSOR FOR
+SELECT TENCN, DIACHI FROM CHINHANH
+
+OPEN CUR_CHINHANH
+FETCH NEXT FROM CUR_CHINHANH INTO @TENCN, @DIACHI
+
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    PRINT N'Tên chi nhánh: ' + @TENCN + N' | Địa chỉ: ' + @DIACHI
+    FETCH NEXT FROM CUR_CHINHANH INTO @TENCN, @DIACHI
+END
+
+CLOSE CUR_CHINHANH
+DEALLOCATE CUR_CHINHANH
+
+
+--BẢNG NHACUNGCAP
+--PROCEDURE: CẬP NHẬT THÔNG TIN NHÀ CUNG CẤP
+CREATE PROC SP_CAPNHAT_NCC
+    @MANCC CHAR(7),
+    @SDT VARCHAR(10),
+    @EMAIL VARCHAR(30)
+AS
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM NHACUNGCAP WHERE MANCC = @MANCC)
+    BEGIN
+        PRINT N'Không tìm thấy nhà cung cấp!'
+        RETURN
+    END
+
+    UPDATE NHACUNGCAP
+    SET SDT = @SDT,
+        EMAIL = @EMAIL
+    WHERE MANCC = @MANCC
+
+    PRINT N'Cập nhật thông tin nhà cung cấp thành công!'
+END
+
+--FUNCTION: LẤY SỐ LƯỢNG SẢN PHẨM MÀ NHÀ CUNG CẤP ĐÓ ĐANG CUNG CẤP
+CREATE FUNCTION FN_DEMSP_NCC(@MANCC CHAR(7))
+RETURNS INT
+AS
+BEGIN
+    DECLARE @COUNT INT
+    SELECT @COUNT = COUNT(*) 
+	FROM SANPHAM 
+	WHERE MANCC = @MANCC
+    RETURN ISNULL(@COUNT, 0)
+END
+
+--TRIGGER: KIỂM TRA ĐỊNH DẠNG EMAIL
+CREATE OR ALTER TRIGGER TRG_KIEMTRAEMAIL_NCC
+ON NHACUNGCAP
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM inserted
+        WHERE EMAIL NOT LIKE '%_@__%.__%' -- Ít nhất 1 ký tự trước @, 2 sau @, rồi đến dấu chấm, rồi 2 ký tự nữa
+           OR EMAIL LIKE '%@%@%'          -- Không được có 2 chữ @
+           OR EMAIL LIKE '%..%'           -- Không được có 2 dấu chấm liền nhau
+    )
+    BEGIN
+        RAISERROR(N'❌ Lỗi: Email nhà cung cấp không hợp lệ (Ví dụ đúng: abc@domain.com)!', 16, 1);
+        ROLLBACK TRANSACTION;
+    END
+END
+GO
+
+--CURSOR: LIỆT KÊ NHÀ CUNG CẤP VÀ SỐ LƯỢNG HÀNG HOÁ ĐÃ CUNG CẤP
+DECLARE @MANCC CHAR(7), @TENNCC NVARCHAR(100), @SOLUONG INT
+
+DECLARE CUR_NCC CURSOR FOR
+SELECT N.MANCC, N.TENNCC, COUNT(S.MASP)
+FROM NHACUNGCAP N
+LEFT JOIN SANPHAM S ON N.MANCC = S.MANCC
+GROUP BY N.MANCC, N.TENNCC
+
+OPEN CUR_NCC
+FETCH NEXT FROM CUR_NCC INTO @MANCC, @TENNCC, @SOLUONG
+
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    PRINT N'Mã NCC: ' + @MANCC + N' | Tên: ' + @TENNCC + N' | Số SP: ' + CAST(@SOLUONG AS NVARCHAR)
+    FETCH NEXT FROM CUR_NCC INTO @MANCC, @TENNCC, @SOLUONG
+END
+
+CLOSE CUR_NCC
+DEALLOCATE CUR_NCC
+
+-- 1️ PROCEDURE: THÊM KHÁCH HÀNG MỚI + TỰ ĐỘNG CẤP THẺ
+CREATE OR ALTER PROCEDURE SP_THEM_KHACHHANG
+    @MAKH CHAR(7),
+    @HOTEN NVARCHAR(30),
+    @NGAYSINH DATETIME,
+    @SDT CHAR(10),
+    @DIACHI NVARCHAR(50)
+AS
+BEGIN
+    -- Kiểm tra trùng lặp
+    IF EXISTS (SELECT * FROM KHACHHANG WHERE MAKH = @MAKH)
+    BEGIN
+        PRINT N'❌ Mã khách hàng đã tồn tại!'; RETURN;
+    END
+    
+    BEGIN TRY
+        BEGIN TRAN
+            INSERT INTO KHACHHANG VALUES (@MAKH, @HOTEN, @NGAYSINH, @SDT, @DIACHI);
+
+            -- Tạo mã thẻ ngẫu nhiên dựa trên UUID để tránh trùng, hoặc dùng logic: 'THE' + chuỗi số của MAKH
+            DECLARE @MATHE CHAR(7) = REPLACE(@MAKH, 'KH', 'TH'); -- Ví dụ: KH00001 -> TH00001
+            
+            INSERT INTO THETHANHVIEN(MATHE, NGAYCAP, LOAITHE, DIEMTICHLUY, MAKH)
+            VALUES (@MATHE, GETDATE(), N'Đồng', 0, @MAKH);
+        COMMIT TRAN
+        PRINT N'✅ Đã thêm khách hàng và cấp thẻ thành viên: ' + @MATHE;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRAN
+        PRINT N'❌ Lỗi hệ thống: ' + ERROR_MESSAGE();
+    END CATCH
+END;
+GO
+
+-- 2️ FUNCTION: TRẢ VỀ LOẠI THẺ THEO ĐIỂM
+CREATE FUNCTION FN_XEPLOAITHETV (@DIEM INT)
+RETURNS NVARCHAR(30)
+AS
+BEGIN
+    DECLARE @LOAI NVARCHAR(30);
+    IF @DIEM >= 1500 SET @LOAI = N'KIM CƯƠNG';
+    ELSE IF @DIEM >= 1000 SET @LOAI = N'VÀNG';
+    ELSE IF @DIEM >= 500 SET @LOAI = N'BẠC';
+    ELSE SET @LOAI = N'ĐỒNG';
+    RETURN @LOAI;
+END;
+GO
+
+-- 3️ TRIGGER: CẬP NHẬT LOẠI THẺ KHI ĐIỂM THAY ĐỔI
+CREATE TRIGGER TRG_CAPNHAT_LOAITHE
+ON THETHANHVIEN
+AFTER UPDATE
+AS
+BEGIN
+    UPDATE THETHANHVIEN
+    SET LOAITHE = DBO.FN_XEPLOAITHETV(DIEMTICHLUY)
+    WHERE MATHE IN (SELECT MATHE FROM INSERTED);
+END;
+GO
+
+-- 4️ CURSOR: DUYỆT DANH SÁCH KHÁCH HÀNG ĐỂ THỐNG KÊ ĐIỂM
+DECLARE @TEN NVARCHAR(30), @DIEM INT;
+DECLARE CUR_KH CURSOR FOR
+SELECT KH.HOTEN, TV.DIEMTICHLUY FROM KHACHHANG KH
+JOIN THETHANHVIEN TV ON KH.MAKH = TV.MAKH;
+
+OPEN CUR_KH;
+FETCH NEXT FROM CUR_KH INTO @TEN, @DIEM;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    PRINT N'KHÁCH HÀNG: ' + @TEN + N' - ĐIỂM: ' + CAST(@DIEM AS NVARCHAR);
+    FETCH NEXT FROM CUR_KH INTO @TEN, @DIEM;
+END;
+CLOSE CUR_KH;
+DEALLOCATE CUR_KH;
+GO
+
+-- 5️ TRANSACTION: CẬP NHẬT ĐIỂM KHI KHÁCH MUA HÀNG
+CREATE OR ALTER PROCEDURE SP_CAPNHAT_DIEM
+    @MAKH CHAR(7),
+    @SOTIEN DECIMAL(12,2)
+AS
+BEGIN
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        DECLARE @DIEMMOI INT = CAST(@SOTIEN / 100000 AS INT);
+
+        UPDATE THETHANHVIEN
+        SET DIEMTICHLUY = DIEMTICHLUY + @DIEMMOI
+        WHERE MAKH = @MAKH;
+
+        COMMIT TRANSACTION;
+        PRINT N'CẬP NHẬT ĐIỂM THÀNH CÔNG!';
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        PRINT N'LỖI TRONG QUÁ TRÌNH CẬP NHẬT!';
+    END CATCH
+END;
+GO
+
+
+
+-- 6️ TRIGGER: XÓA KHÁCH HÀNG → XÓA LUÔN THẺ
+CREATE TRIGGER TRG_XOA_KHACHHANG
+ON KHACHHANG
+AFTER DELETE
+AS
+BEGIN
+    DELETE FROM THETHANHVIEN
+    WHERE MAKH IN (SELECT MAKH FROM DELETED);
+    PRINT N'ĐÃ XÓA THẺ THÀNH VIÊN CỦA KHÁCH HÀNG!';
+END;
+GO
+EXEC SP_CAPNHAT_DIEM 
+    @MAKH = 'KH00001', 
+    @SOTIEN = 500000;-- Cộng thêm 5 điểm
+	SELECT * FROM THETHANHVIEN
+	EXEC SP_THEM_KHACHHANG 
+    @MAKH = 'KH00011', 
+    @HOTEN = N'PHẠM ANH TUẤN',
+    @NGAYSINH = '1999-09-09',
+    @SDT = '0909999999',
+    @DIACHI = N'HÀ NỘI';
+
+EXEC SP_CAPNHAT_DIEM 
+    @MAKH = 'KH00011',
+    @SOTIEN = 2500000;  -- Cộng thêm 25 điểm
+	SELECT * FROM KHACHHANG WHERE MAKH = 'KH00011';
+SELECT * FROM THETHANHVIEN WHERE MAKH = 'KH00011';
+-- SP Tạo mới một kho
+CREATE PROC SP_THEM_QUANLYKHO 
+	@MAKHO CHAR(7),
+	@DIADIEM NVARCHAR(50),
+	@DIADIEM_DEN NVARCHAR(50),
+	@NGAYNHAP DATETIME,
+	@NGAYXUAT DATETIME,
+	@SOLUONGHANG INT
+AS
+BEGIN
+	INSERT INTO QUANLYKHO VALUES
+	(@MAKHO, @DIADIEM, @DIADIEM_DEN, @NGAYNHAP, @NGAYXUAT, @SOLUONGHANG);
+	PRINT N'Tạo mới kho thành công.'
+END
+GO
+-- Thêm một kho mới bằng SP
+EXEC SP_THEM_QUANLYKHO 
+	@MAKHO = 'KH00011',
+	@DIADIEM = N'HCM',
+	@DIADIEM_DEN = N'Hà Nội',
+	@NGAYNHAP = '2025-01-01',
+	@NGAYXUAT = '2025-01-05',
+	@SOLUONGHANG = 100;
+SELECT * FROM QUANLYKHO WHERE MAKHO = 'KH00011'
+GO
+-- Xóa dữ liệu vừa thêm và proc
+DELETE FROM QUANLYKHO WHERE MAKHO = 'KH00011'
+DROP PROC SP_THEM_QUANLYKHO
+GO
+
+-- SP Cập nhật số lượng hàng trong kho
+CREATE PROC SP_CAPNHAT_SOLUONGHANG
+	@MAKHO CHAR(7),
+	@SOLUONGHANG INT
+AS
+BEGIN
+	UPDATE QUANLYKHO
+	SET SOLUONGHANG = @SOLUONGHANG
+	WHERE MAKHO = @MAKHO
+	PRINT N'Cập nhật số lượng hàng thành công.'
+END
+GO
+-- Cập nhật số lượng hàng trong kho 'KH00001'
+EXEC SP_CAPNHAT_SOLUONGHANG 
+	@MAKHO = 'KH00001',
+	@SOLUONGHANG = 200;
+SELECT * FROM QUANLYKHO WHERE MAKHO = 'KH00001'
+GO
+-- Xóa proc
+DROP PROC SP_CAPNHAT_SOLUONGHANG
+GO
+
+-- SP Thêm vào 1 sản phẩm mới
+CREATE PROC SP_THEM_SANPHAM
+	@MASP CHAR(7),
+	@TENSP NVARCHAR(30),
+	@LOAISP NVARCHAR(30),
+	@DONGIA DECIMAL(8,2),
+	@MAKHO CHAR(7),
+	@MANCC CHAR(7)
+AS
+BEGIN
+	INSERT INTO SANPHAM VALUES
+	(@MASP, @TENSP, @LOAISP, @DONGIA, @MAKHO, @MANCC);
+	PRINT N'Thêm mới sản phẩm thành công.'
+END
+GO
+-- Thêm vào 1 sản phẩm mới bằng SP 
+EXEC SP_THEM_SANPHAM
+	@MASP = 'SP00011',
+	@TENSP = N'Giày Adidalat',
+	@LOAISP = N'Thể thao',
+	@DONGIA = 500000,
+	@MAKHO = 'KH00001',
+	@MANCC = 'NCC0001'
+SELECT * FROM SANPHAM WHERE MASP = 'SP00011'
+GO
+-- Xóa dữ liệu và proc
+DELETE FROM SANPHAM WHERE MASP = 'SP00011'
+DROP PROC SP_THEM_SANPHAM
+GO
+
+--2.Function
+-- Function thống kê số lượng sản phẩm
+CREATE FUNCTION FN_THONGKESOLUONG_SANPHAM()
+RETURNS TABLE
+AS
+	RETURN (SELECT MASP, TENSP, SOLUONGHANG 
+			FROM SANPHAM SP, QUANLYKHO KHO 
+			WHERE SP.MAKHO = KHO.MAKHO)
+GO
+-- Thực thi hàm thống kê
+SELECT * FROM dbo.FN_THONGKESOLUONG_SANPHAM()
+GO
+-- Xóa hàm
+DROP FUNCTION FN_THONGKESOLUONG_SANPHAM
+GO
+
+--3.Trigger
+-- Tạo trigger kiểm tra khóa ngoại của sản phẩm được thêm vào hoặc cập nhật
+CREATE TRIGGER TR_KIEMTRAKHOANGOAI_SANPHAM
+ON SANPHAM
+FOR INSERT, UPDATE
+AS
+BEGIN
+ -- Kiểm tra trùng MAKHO giữa các bản ghi mới và các bản ghi đã có trong bảng SANPHAM
+	IF EXISTS (
+        SELECT 1
+        FROM SANPHAM S
+        JOIN INSERTED I ON S.MAKHO = I.MAKHO
+        WHERE S.MASP <> I.MASP -- khác sản phẩm => trùng kho
+    )
+		BEGIN
+			PRINT N'Mã kho được cập nhật không được trùng với mã kho của sản phẩm khác'
+			ROLLBACK TRAN
+		END
+	ELSE
+		BEGIN
+			COMMIT TRAN
+			PRINT N'Cập nhật thông tin sản phẩm thành công'
+		END
+END
+
+-- Kiểm tra trigger
+-- Không thỏa điều kiện không được trùng
+INSERT INTO SANPHAM VALUES
+('SP00011', N'Giày Nike Air', N'Thể thao', 250000, 'KH00001', 'NCC0001')
+UPDATE SANPHAM
+SET MAKHO = 'KH00001'
+WHERE MASP = 'SP00002'
+-- Thỏa điều kiện không được trùng
+INSERT INTO QUANLYKHO VALUES
+('KH00011', N'Hà Nội', N'HCM', '2022-01-01', '2022-01-05', 100)
+INSERT INTO SANPHAM VALUES
+('SP00011', N'Giày Nike Air', N'Thể thao', 250000, 'KH00011', 'NCC0001')
+SELECT * FROM SANPHAM
+-- Xóa dữ liệu và trigger
+DELETE FROM SANPHAM WHERE MASP = 'SP00011'
+DELETE FROM QUANLYKHO WHERE MAKHO = 'KH00011'
+DROP TRIGGER TR_KIEMTRAKHOANGOAI_SANPHAM
+
+--4.Cursor
+-- Cursor in ra kho có số lượng lớn nhất
+DECLARE @MAKHO CHAR(7), @SL INT
+declare CS_DUYETSLMAX_QUANLYKHO cursor
+for select MAKHO, MAX(SOLUONGHANG)
+	from QUANLYKHO
+	GROUP BY MAKHO
+	HAVING MAX(SOLUONGHANG) >= ALL(select SOLUONGHANG
+								from QUANLYKHO)
+-- Thực thi Cursor
+open CS_DUYETSLMAX_QUANLYKHO
+fetch next from CS_DUYETSLMAX_QUANLYKHO INTO @MAKHO, @SL
+while(@@FETCH_STATUS = 0)
+begin
+	PRINT @MAKHO + '   |   ' + CAST(@SL AS CHAR(5))
+	fetch next from CS_DUYETSLMAX_QUANLYKHO INTO @MAKHO, @SL
+end
+close CS_DUYETSLMAX_QUANLYKHO
+-- Xóa Cursor
+deallocate CS_DUYETSLMAX_QUANLYKHO
+
+-------------------------------------------CHƯƠNG 3: PHÂN QUYỀN VÀ TÀI KHOẢN--------------------------------------------
+-- Sử dụng cơ sở dữ liệu master để tạo login
+USE master;
+GO
+
+-- Tạo login cho Quản lý với mật khẩu '123'
+CREATE LOGIN login_quanly
+    WITH PASSWORD = N'123',
+    CHECK_EXPIRATION = OFF,
+    CHECK_POLICY = OFF;  -- Tắt chính sách mật khẩu mạnh
+GO
+
+-- Tạo login cho Nhân viên Bán hàng với mật khẩu '123'
+CREATE LOGIN login_nhanvien
+    WITH PASSWORD = N'123',
+    CHECK_EXPIRATION = OFF,
+    CHECK_POLICY = OFF;
+GO
+
+-- Tạo login cho Thủ kho với mật khẩu '123'
+CREATE LOGIN login_thukho
+    WITH PASSWORD = N'123',
+    CHECK_EXPIRATION = OFF,
+    CHECK_POLICY = OFF;
+GO
+
+-- Chuyển sang CSDL QL_BANGIAY
+USE QL_BANGIAY;
+GO
+
+-- 1. Tạo các vai trò (Roles)
+CREATE ROLE role_quanly;
+CREATE ROLE role_nhanvien_banhang;
+CREATE ROLE role_thukho;
+GO
+
+-- 2. Tạo Users trong CSDL và liên kết (map) với Logins
+CREATE USER user_quanly FOR LOGIN login_quanly;
+CREATE USER user_nhanvien FOR LOGIN login_nhanvien;
+CREATE USER user_thukho FOR LOGIN login_thukho;
+GO
+
+-- 3. Thêm Users vào các Roles tương ứng
+ALTER ROLE role_quanly ADD MEMBER user_quanly;
+ALTER ROLE role_nhanvien_banhang ADD MEMBER user_nhanvien;
+ALTER ROLE role_thukho ADD MEMBER user_thukho;
+GO
+
+-- Quyền cho Nhân viên Bán hàng (Chỉ xem sản phẩm, khách hàng; thêm/sửa hóa đơn)
+GRANT SELECT ON SANPHAM TO role_nhanvien_banhang;
+GRANT SELECT ON KHACHHANG TO role_nhanvien_banhang;
+GRANT SELECT, INSERT, UPDATE ON HOADON TO role_nhanvien_banhang;
+GRANT SELECT, INSERT, UPDATE ON CHITIETHOADON TO role_nhanvien_banhang;
+GO
+
+-- Quyền cho Thủ kho (Quản lý kho, sản phẩm, và nhà cung cấp)
+GRANT SELECT, INSERT, UPDATE ON QUANLYKHO TO role_thukho;
+GRANT SELECT, INSERT, UPDATE ON SANPHAM TO role_thukho;
+GRANT SELECT ON NHACUNGCAP TO role_thukho;
+GO
+
+-- Quyền cho Quản lý (Toàn quyền trên các bảng nghiệp vụ chính)
+GRANT SELECT, INSERT, UPDATE, DELETE ON NHANVIEN TO role_quanly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON SANPHAM TO role_quanly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON HOADON TO role_quanly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON CHITIETHOADON TO role_quanly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON KHACHHANG TO role_quanly;
+GRANT SELECT, INSERT, UPDATE, DELETE ON KHUYENMAI TO role_quanly;
+GO
+
+REVOKE DELETE ON NHANVIEN FROM role_quanly;
+GO
+
+
+-------------------------------------------CHƯƠNG 3: SAO LƯU VÀ PHỤC HỒI DỮ LIỆU--------------------------------------------
+
+-- 1. THIẾT LẬP MÔI TRƯỜNG
+ALTER DATABASE QL_BANGIAY SET RECOVERY FULL;
+GO
+
+-- 2. LẬP TRÌNH CÁC LOẠI SAO LƯU (BACKUP)
+
+-- 2.1. Sao lưu Full Backup
+-- Kịch bản: Thực hiện định kỳ vào 00:00 ngày Chủ Nhật hàng tuần
+CREATE PROCEDURE SP_BACKUP_FULL
+AS
+BEGIN
+    DECLARE @FileName NVARCHAR(256)
+    -- Đặt tên file theo ngày giờ để không bị trùng: QL_BANGIAY_FULL_yyyymmdd_hhmmss.bak
+    SET @FileName = 'D:\HQTCSDL\QLBG_XAYDUNGHETHONGQUANLYBANGIAY\QL_BANGIAY_FULL_' + 
+                    CONVERT(NVARCHAR(20), GETDATE(), 112) + '_' + 
+                    REPLACE(CONVERT(NVARCHAR(20), GETDATE(), 108), ':', '') + '.bak'
+
+    BACKUP DATABASE QL_BANGIAY
+    TO DISK = @FileName
+    WITH INIT, -- Ghi đè nếu file trùng tên (tuy nhiên do có ngày giờ nên sẽ tạo file mới)
+         NAME = N'QL_BANGIAY Full Backup',
+         DESCRIPTION = N'Sao lưu toàn bộ dữ liệu hệ thống bán giày';
+    
+    PRINT N'Đã hoàn thành Sao lưu Đầy đủ (Full Backup) tại: ' + @FileName;
+END
+GO
+
+-- 2.2. Sao lưu Differential Backup
+-- Kịch bản: Thực hiện vào 00:00 các ngày trong tuần (Thứ 2 - Thứ 7)
+CREATE PROCEDURE SP_BACKUP_DIFF
+AS
+BEGIN
+    DECLARE @FileName NVARCHAR(256)
+    SET @FileName = 'D:\HQTCSDL\QLBG_XAYDUNGHETHONGQUANLYBANGIAY\QL_BANGIAY_DIFF_' + 
+                    CONVERT(NVARCHAR(20), GETDATE(), 112) + '_' + 
+                    REPLACE(CONVERT(NVARCHAR(20), GETDATE(), 108), ':', '') + '.bak'
+
+    BACKUP DATABASE QL_BANGIAY
+    TO DISK = @FileName
+    WITH DIFFERENTIAL,
+         NAME = N'QL_BANGIAY Differential Backup';
+         
+    PRINT N'Đã hoàn thành Sao lưu Khác biệt (Differential Backup) tại: ' + @FileName;
+END
+GO
+
+-- 2.3. Sao lưu Nhật ký giao dịch (Transaction Log Backup)
+-- Kịch bản: Thực hiện mỗi 30 phút hoặc 1 tiếng một lần trong giờ làm việc
+CREATE PROCEDURE SP_BACKUP_LOG
+AS
+BEGIN
+    DECLARE @FileName NVARCHAR(256)
+    SET @FileName = 'D:\HQTCSDL\QLBG_XAYDUNGHETHONGQUANLYBANGIAY\QL_BANGIAY_LOG_' + 
+                    CONVERT(NVARCHAR(20), GETDATE(), 112) + '_' + 
+                    REPLACE(CONVERT(NVARCHAR(20), GETDATE(), 108), ':', '') + '.trn'
+
+    BACKUP LOG QL_BANGIAY
+    TO DISK = @FileName
+    WITH NAME = N'QL_BANGIAY Log Backup';
+    
+    PRINT N'Đã hoàn thành Sao lưu Nhật ký (Log Backup) tại: ' + @FileName;
+END
+GO
+
+
+-- Bước 1: Chạy Full Backup (Ví dụ ngày Chủ Nhật)
+EXEC SP_BACKUP_FULL;
+
+-- Bước 2: Có giao dịch mới phát sinh (Ví dụ bán thêm giày)
+INSERT INTO HOADON (MAHD, MAKH, MANV, NGAYLAP, TONGTIEN) VALUES ('HD_TEST', 'KH00001', 'NV00001', GETDATE(), 0);
+WAITFOR DELAY '00:00:02'; -- Giả lập thời gian trôi qua
+
+-- Bước 3: Chạy Diff Backup (Ví dụ cuối ngày Thứ 2)
+EXEC SP_BACKUP_DIFF;
+
+-- Bước 4: Có thêm giao dịch
+INSERT INTO CHITIETHOADON VALUES ('HD_TEST', 'SP00001', 1, 250000);
+
+-- Bước 5: Chạy Log Backup (Ví dụ 1 tiếng sau)
+EXEC SP_BACKUP_LOG;
+GO
+
+SELECT * FROM HOADON
+SELECT * FROM CHITIETHOADON
+
+-- 4. QUY TRÌNH PHỤC HỒI DỮ LIỆU (RESTORE)
+-- Kịch bản: Hệ thống bị lỗi, mất dữ liệu. Cần phục hồi lại.
+USE master;
+GO
+
+CREATE PROCEDURE SP_RESTORE_HE_THONG
+AS
+BEGIN
+    -- Ngắt kết nối hiện tại đến DB để tránh lỗi "Database in use"
+    ALTER DATABASE QL_BANGIAY SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+
+    PRINT N'Bắt đầu quá trình phục hồi...';
+
+    -- Bước 1: Phục hồi bản Full Backup gần nhất  
+    RESTORE DATABASE QL_BANGIAY
+    FROM DISK = 'D:\HQTCSDL\QLBG_XAYDUNGHETHONGQUANLYBANGIAY\QL_BANGIAY_FULL_20251209_090322.bak'
+    WITH NORECOVERY, REPLACE;
+    
+    PRINT N'Bước 1: Đã nạp bản Full Backup (Giả định).';
+
+    -- Bước 2: Phục hồi bản Diff Backup gần nhất 
+    RESTORE DATABASE QL_BANGIAY
+    FROM DISK = 'D:\HQTCSDL\QLBG_XAYDUNGHETHONGQUANLYBANGIAY\QL_BANGIAY_DIFF_20251209_090337.bak'
+    WITH NORECOVERY;
+    
+    PRINT N'Bước 2: Đã nạp bản Diff Backup (Giả định).';
+
+    -- Bước 3: Phục hồi bản Log Backup cuối cùng 
+    RESTORE LOG QL_BANGIAY
+    FROM DISK = 'D:\HQTCSDL\QLBG_XAYDUNGHETHONGQUANLYBANGIAY\QL_BANGIAY_LOG_20251209_090345.trn'
+    WITH RECOVERY;
+    
+    PRINT N'Bước 3: Đã nạp bản Log và hoàn tất phục hồi.';
+
+    -- Trả lại chế độ đa người dùng
+    ALTER DATABASE QL_BANGIAY SET MULTI_USER;
+    PRINT N'Hệ thống đã sẵn sàng sử dụng!';
+END
+GO
+
+USE QL_BANGIAY

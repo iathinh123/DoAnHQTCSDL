@@ -1,0 +1,57 @@
+﻿@using DoAnLTW.Models
+@model IEnumerable<NHACUNGCAP>
+
+@{
+    ViewBag.Title = "Danh sách Nhà cung cấp";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+
+    // Lấy Dictionary đếm số lượng từ ViewBag
+    var dictDem = ViewBag.ListDemSP as Dictionary<string, int>;
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0 fw-bold"><i class="bi bi-buildings-fill"></i> NHÀ CUNG CẤP</h4>
+        <a href="@Url.Action("ThemNCC", "Admin")" class="btn btn-light text-info fw-bold btn-sm">
+            <i class="bi bi-plus-circle"></i> Thêm mới
+        </a>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Mã NCC</th>
+                        <th>Tên Nhà Cung Cấp</th>
+                        <th>Liên Hệ (SĐT / Email)</th>
+                        <th class="text-center bg-warning text-dark">Số SP Cung Cấp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><span class="badge bg-secondary">@item.MANCC</span></td>
+                            <td class="fw-bold text-primary">@item.TENNCC</td>
+                            <td>
+                                <div><i class="bi bi-telephone-fill text-success"></i> @item.SDT</div>
+                                <div class="text-muted small"><i class="bi bi-envelope-fill"></i> @item.EMAIL</div>
+                            </td>
+                            <td class="text-center fw-bold fs-5">
+                                @if (dictDem != null && dictDem.ContainsKey(item.MANCC))
+                                {
+                                    <span class="badge bg-white text-dark border border-warning">
+                                        @dictDem[item.MANCC]
+                                    </span>
+                                }
+                                else
+                                { <span>0</span>}
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

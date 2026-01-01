@@ -1,0 +1,149 @@
+﻿@using DoAnLTW.Models
+@model HOADON
+
+@{
+    ViewBag.Title = "Cập nhật đơn hàng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+
+    // Ép kiểu danh sách chi tiết từ ViewBag
+    var listChiTiet = ViewBag.ChiTiet as List<CHITIETHOADON>;
+
+    // Xử lý null cho trạng thái
+    string trangThaiHienTai = Model.TRANGTHAI ?? "Chưa giao";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h3 class="fw-bold text-primary">
+            <i class="bi bi-pencil-square"></i> CẬP NHẬT ĐƠN HÀNG #@Model.MAHD.Trim()
+        </h3>
+        <a href="@Url.Action("DanhSachDonHang", "Admin")" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-return-left"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-warning text-dark fw-bold">
+                    <i class="bi bi-gear-fill"></i> Xử lý đơn hàng
+                </div>
+                <div class="card-body">
+                    @using (Html.BeginForm("CapNhatDonHang", "Admin", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="maHD" value="@Model.MAHD" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Trạng thái hiện tại:</label>
+                            <select name="TrangThai" class="form-select form-select-lg mb-3" aria-label="Chọn trạng thái">
+                                <option value="Chưa giao" @(trangThaiHienTai == "Chưa giao" ? "selected" : "")>⏳ Chưa giao (Chờ xử lý)</option>
+                                <option value="Đang giao" @(trangThaiHienTai == "Đang giao" ? "selected" : "")>🚚 Đang giao hàng</option>
+                                <option value="Đã giao" @(trangThaiHienTai == "Đã giao" ? "selected" : "")>✅ Đã giao thành công</option>
+                                <option value="Đã hủy" @(trangThaiHienTai == "Đã hủy" ? "selected" : "")>❌ Đã hủy đơn</option>
+                            </select>
+                        </div>
+
+                        <div class="alert alert-info small">
+                            <i class="bi bi-info-circle"></i> Vui lòng kiểm tra kỹ trước khi thay đổi trạng thái "Đã giao" hoặc "Đã hủy".
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success fw-bold">
+                                <i class="bi bi-check-circle"></i> LƯU THAY ĐỔI
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8 mb-4">
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header bg-primary text-white fw-bold">
+                    <i class="bi bi-person-lines-fill"></i> Thông tin khách hàng
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <small class="text-muted">Người nhận:</small>
+                            <div class="fw-bold fs-5">@(Model.KHACHHANG != null ? Model.KHACHHANG.HOTEN : "Khách vãng lai")</div>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <small class="text-muted">Số điện thoại:</small>
+                            <div class="fw-bold text-danger fs-5">@(Model.KHACHHANG != null ? Model.KHACHHANG.SDT : "N/A")</div>
+                        </div>
+                        <div class="col-12">
+                            <small class="text-muted">Địa chỉ giao hàng (Theo hồ sơ khách):</small>
+                            <div class="fw-bold border p-2 rounded bg-light">
+                                <i class="bi bi-geo-alt-fill text-danger"></i>
+                                @(Model.KHACHHANG != null ? Model.KHACHHANG.DIACHI : "Không xác định")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between">
+                    <span><i class="bi bi-cart3"></i> Chi tiết sản phẩm</span>
+                    <span>Tổng tiền: @string.Format("{0:N0} ₫", Model.TONGTIEN)</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end pe-3">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (listChiTiet != null && listChiTiet.Any())
+                                {
+                                    foreach (var item in listChiTiet)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold">@item.SANPHAM.TENSP</div>
+                                                <small class="text-muted">Mã SP: @item.MASP</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-secondary rounded-pill">x @item.SOLUONG</span>
+                                            </td>
+                                            <td class="text-end text-muted">
+                                                @string.Format("{0:N0} ₫", item.GIASANPHAM)
+                                            </td>
+                                            <td class="text-end pe-3 fw-bold text-dark">
+                                                @string.Format("{0:N0} ₫", item.SOLUONG * item.GIASANPHAM)
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center py-3 text-danger">
+                                            Không tìm thấy chi tiết sản phẩm.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold py-3">TỔNG THANH TOÁN:</td>
+                                    <td class="text-end pe-3 fw-bold text-danger fs-5 py-3">
+                                        @string.Format("{0:N0} ₫", Model.TONGTIEN)
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

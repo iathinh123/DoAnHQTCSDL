@@ -1,0 +1,44 @@
+﻿@model DoAnLTW.Models.NHACUNGCAP
+
+@{
+    ViewBag.Title = "Thêm Nhà Cung Cấp";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow border-0" style="max-width: 600px; margin: 0 auto;">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0"><i class="bi bi-building-add"></i> THÊM NHÀ CUNG CẤP</h4>
+        </div>
+        <div class="card-body p-4">
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tên Nhà Cung Cấp (*)</label>
+                    @Html.EditorFor(model => model.TENNCC, new { htmlAttributes = new { @class = "form-control", required = "required" } })
+                    @Html.ValidationMessageFor(model => model.TENNCC, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Số Điện Thoại (*)</label>
+                    @Html.EditorFor(model => model.SDT, new { htmlAttributes = new { @class = "form-control", type = "tel", required = "required" } })
+                    @Html.ValidationMessageFor(model => model.SDT, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Email (*)</label>
+                    @Html.EditorFor(model => model.EMAIL, new { htmlAttributes = new { @class = "form-control", type = "email", required = "required" } })
+                    @Html.ValidationMessageFor(model => model.EMAIL, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="@Url.Action("DanhSachNCC")" class="btn btn-secondary">Quay lại</a>
+                    <button type="submit" class="btn btn-success fw-bold px-4">Lưu thông tin</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

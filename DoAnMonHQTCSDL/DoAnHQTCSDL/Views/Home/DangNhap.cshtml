@@ -1,0 +1,110 @@
+﻿@{
+    ViewBag.Title = "Đăng Nhập";
+    Layout = "~/Views/Shared/LayoutPhuKienDTh.cshtml";
+}
+
+<style>
+    body {
+        background-color: #f8f9fa; /* Màu nền nhẹ nhàng hơn */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .login-container {
+        max-width: 400px;
+        margin: 80px auto;
+        padding: 30px;
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1); /* Tạo bóng đổ đẹp hơn */
+        text-align: center;
+    }
+
+    .login-title {
+        font-size: 26px;
+        font-weight: bold;
+        color: #dc3545; /* Màu đỏ Bootstrap */
+        margin-bottom: 25px;
+        text-transform: uppercase;
+    }
+
+    .form-control {
+        border-radius: 5px;
+        padding: 10px;
+    }
+
+        .form-control:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+
+    .btn-login {
+        background-color: #dc3545;
+        color: white;
+        font-weight: 600;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 5px;
+        transition: background-color 0.3s;
+        text-transform: uppercase;
+        margin-top: 15px;
+    }
+
+        .btn-login:hover {
+            background-color: #bb2d3b;
+        }
+
+    .alert-custom {
+        font-size: 14px;
+        padding: 10px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-title">
+        <i class="bi bi-box-arrow-in-right"></i> Đăng Nhập
+    </div>
+
+    @if (ViewBag.ThongBao != null)
+    {
+        <div class="alert alert-danger alert-custom">
+            <i class="bi bi-exclamation-triangle-fill"></i> @ViewBag.ThongBao
+        </div>
+    }
+
+    <form action="@Url.Action("DangNhap", "Home")" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3 text-start">
+            <label for="phone" class="form-label fw-bold text-secondary">Số điện thoại</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-telephone-fill text-danger"></i></span>
+                <input type="tel" class="form-control" id="phone" name="sdt"
+                       placeholder="Nhập số điện thoại đã đăng ký" required
+                       pattern="[0-9]{10}" title="Vui lòng nhập 10 chữ số">
+            </div>
+            <div class="form-text text-muted fst-italic ms-1" style="font-size: 12px;">
+                Dùng số điện thoại bạn đã đăng ký thành viên.
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-login shadow-sm">
+            Đăng nhập ngay
+        </button>
+    </form>
+
+    <div class="mt-4 border-top pt-3">
+        <p class="mb-2 text-muted" style="font-size: 14px;">Chưa là thành viên?</p>
+        <a href="@Url.Action("DangKy", "Home")"
+           class="btn btn-outline-secondary btn-sm w-50 fw-semibold">
+            Đăng ký tài khoản
+        </a>
+        <br />
+        <a href="@Url.Action("DangNhap", "Admin")" class="text-decoration-none">
+             Quản trị viên
+        </a>
+    </div>
+
+</div>

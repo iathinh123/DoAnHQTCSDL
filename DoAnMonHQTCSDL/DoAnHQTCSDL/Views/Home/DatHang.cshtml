@@ -1,0 +1,122 @@
+﻿@using DoAnLTW.Models
+@model List<CartItem>
+
+@{
+    ViewBag.Title = "Xác nhận đặt hàng";
+    Layout = "~/Views/Shared/LayoutPhuKienDTh.cshtml";
+    // Ép kiểu sang Entity mới
+    var kh = ViewBag.ThongTinKhachHang as KHACHHANG;
+    decimal tongTien = ViewBag.TongTien ?? 0;
+}
+
+<div class="container mt-5 mb-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-danger"><i class="bi bi-bag-check-fill"></i> XÁC NHẬN ĐƠN HÀNG</h2>
+        <p class="text-muted">Vui lòng kiểm tra kỹ thông tin giao hàng trước khi thanh toán</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow border-0 rounded-3">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold text-dark m-0"><i class="bi bi-geo-alt-fill text-danger"></i> Thông tin giao hàng</h5>
+                </div>
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("DatHang", "Home", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold text-secondary">Người nhận:</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-person-fill"></i></span>
+                                <input type="text" class="form-control bg-light"
+                                       value="@(kh != null ? kh.HOTEN : "")" readonly />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold text-danger">Số điện thoại nhận hàng (*):</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-telephone-fill text-danger"></i></span>
+                                <input type="tel" name="sdtNhan" class="form-control"
+                                       value="@(kh != null ? kh.SDT : "")"
+                                       required placeholder="Nhập số điện thoại liên hệ..." pattern="[0-9]{10}" title="Vui lòng nhập 10 số" />
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-danger">Địa chỉ giao hàng (*):</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-house-door-fill text-danger"></i></span>
+                                <textarea name="diaChiNhan" class="form-control" rows="3"
+                                          required placeholder="Số nhà, tên đường, phường/xã, quận/huyện...">@(kh != null ? kh.DIACHI : "")</textarea>
+                            </div>
+                            <div class="form-text text-muted fst-italic">
+                                <i class="bi bi-info-circle"></i> Hệ thống sẽ cập nhật địa chỉ này cho các lần mua sau.
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <button type="submit" class="btn btn-danger w-100 py-3 fw-bold fs-5 shadow hover-shadow">
+                            HOÀN TẤT ĐẶT HÀNG (@string.Format("{0:N0}đ", tongTien))
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 bg-light rounded-3 sticky-top" style="top: 20px;">
+                <div class="card-header bg-secondary text-white py-3">
+                    <h5 class="fw-bold m-0"><i class="bi bi-receipt"></i> Đơn hàng của bạn</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @if (Model != null)
+                        {
+                            foreach (var item in Model)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent py-3">
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge bg-danger rounded-pill me-2">@item.SoLuong</span>
+                                        <div>
+                                            <h6 class="my-0 text-dark fw-semibold">@item.TenSP</h6>
+                                            <small class="text-muted">
+                                                @if (item.GiaKhuyenMai > 0 && item.GiaKhuyenMai < item.DonGia)
+                                                {
+                                                    <del>@string.Format("{0:N0}đ", item.DonGia)</del>
+                                                    @: → @string.Format("{0:N0}đ", item.GiaKhuyenMai)
+                                                }
+                                                else
+                                                {
+                                                    string.Format("{0:N0}đ", item.DonGia);
+                                                }
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <span class="text-dark fw-bold">@string.Format("{0:N0}đ", item.ThanhTien)</span>
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+                <div class="card-footer bg-white p-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tạm tính:</span>
+                        <span class="fw-bold">@string.Format("{0:N0}đ", tongTien)</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
+                        <span class="text-muted">Phí vận chuyển:</span>
+                        <span class="text-success fw-bold">Miễn phí</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold fs-5 text-dark">TỔNG CỘNG:</span>
+                        <span class="fw-bold text-danger fs-3">@string.Format("{0:N0}đ", tongTien)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

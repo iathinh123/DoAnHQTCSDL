@@ -1,0 +1,103 @@
+﻿@{
+    Layout = null; // Không dùng Layout chung để tránh lỗi check Session
+    ViewBag.Title = "Đăng nhập hệ thống";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background-color: #fff;
+            border-bottom: none;
+            padding-top: 30px;
+            text-align: center;
+        }
+
+        .btn-login {
+            background: #764ba2;
+            border: none;
+            transition: 0.3s;
+        }
+
+            .btn-login:hover {
+                background: #5a387e;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card login-card">
+                    <div class="card-header">
+                        <div class="mb-3 text-primary">
+                            <i class="bi bi-shield-lock-fill" style="font-size: 4rem;"></i>
+                        </div>
+                        <h4 class="fw-bold text-dark">QUẢN TRỊ HỆ THỐNG</h4>
+                        <p class="text-muted small">Vui lòng đăng nhập để tiếp tục</p>
+                    </div>
+
+                    <div class="card-body p-4">
+                        @using (Html.BeginForm("DangNhap", "Admin", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            if (ViewBag.Error != null)
+                            {
+                                <div class="alert alert-danger text-center small py-2 mb-3">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> @ViewBag.Error
+                                </div>
+                            }
+
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="maNV" name="maNV" placeholder="NV00xxx" required autofocus>
+                                <label for="maNV">Mã nhân viên</label>
+                            </div>
+
+                            <div class="form-floating mb-4">
+                                <input type="password" class="form-control" id="matKhau" name="matKhau" placeholder="Mật khẩu" required>
+                                <label for="matKhau">Mật khẩu</label>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-login btn-lg text-white fw-bold">
+                                    ĐĂNG NHẬP
+                                </button>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="card-footer bg-light text-center py-3">
+                        <small class="text-muted">Hệ thống quản lý cửa hàng giày &copy; 2025</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

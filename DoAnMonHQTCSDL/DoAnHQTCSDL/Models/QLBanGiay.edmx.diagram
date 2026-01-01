@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="ad64aa4fe8cf4b69ad047d44b3e273d8" Name="Diagram1">
+        <EntityTypeShape EntityType="QL_BANGIAYModel.CHINHANH" Width="1.5" PointX="1.5" PointY="15.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_BANGIAYModel.CHITIETHOADON" Width="1.5" PointX="5.25" PointY="2.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_BANGIAYModel.HOADON" Width="1.5" PointX="3" PointY="9.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_BANGIAYModel.KHACHHANG" Width="1.5" PointX="0.75" PointY="7.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_BANGIAYModel.KHUYENMAI" Width="1.5" PointX="5.25" PointY="6.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_BANGIAYModel.NHACUNGCAP" Width="1.5" PointX="0.75" PointY="4" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_BANGIAYModel.NHANVIEN" Width="1.5" PointX="0.75" PointY="10.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_BANGIAYModel.QUANLYKHO" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_BANGIAYModel.SANPHAM" Width="1.5" PointX="3" PointY="3.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="QL_BANGIAYModel.THETHANHVIEN" Width="1.5" PointX="3" PointY="18.5" IsExpanded="true" />
+        <AssociationConnector Association="QL_BANGIAYModel.FK_NV_CN" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_BANGIAYModel.FK__CHITIETHOA__MAHD__75A278F5" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_BANGIAYModel.FK__CHITIETHOA__MASP__76969D2E" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_BANGIAYModel.FK__HOADON__MAKH__6FE99F9F" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_BANGIAYModel.FK__HOADON__MANV__70DDC3D8" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_BANGIAYModel.FK__THETHANHVI__MAKH__6A30C649" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_BANGIAYModel.FK__KHUYENMAI__MASP__5DCAEF64" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_BANGIAYModel.FK__SANPHAM__MANCC__571DF1D5" ManuallyRouted="false" />
+        <AssociationConnector Association="QL_BANGIAYModel.FK__SANPHAM__MAKHO__5629CD9C" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

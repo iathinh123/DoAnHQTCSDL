@@ -1,0 +1,65 @@
+﻿@model DoAnLTW.Models.KHACHHANG
+
+@{
+    ViewBag.Title = "Đăng Ký Tài Khoản";
+    Layout = "~/Views/Shared/LayoutPhuKienDTh.cshtml";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-danger text-white text-center py-3">
+                    <h4 class="mb-0 fw-bold text-uppercase">Đăng Ký Thành Viên</h4>
+                </div>
+
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("DangKy", "Home", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger p-2 small" })
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Họ và tên</label>
+                            @Html.EditorFor(model => model.HOTEN, new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập họ tên của bạn" } })
+                            @Html.ValidationMessageFor(model => model.HOTEN, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Số điện thoại</label>
+                            @Html.EditorFor(model => model.SDT, new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập số điện thoại (Sẽ dùng để đăng nhập)", type = "tel" } })
+                            @Html.ValidationMessageFor(model => model.SDT, "", new { @class = "text-danger small" })
+                            <div class="form-text text-muted fst-italic">Đây sẽ là tài khoản đăng nhập của bạn.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Ngày sinh</label>
+                            @Html.TextBoxFor(model => model.NGAYSINH, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                            @Html.ValidationMessageFor(model => model.NGAYSINH, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Địa chỉ</label>
+                            @Html.TextAreaFor(model => model.DIACHI, new { @class = "form-control", rows = "2", placeholder = "Số nhà, tên đường, phường/xã..." })
+                            @Html.ValidationMessageFor(model => model.DIACHI, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-danger btn-lg fw-bold shadow-sm">
+                                <i class="bi bi-person-plus-fill"></i> HOÀN TẤT ĐĂNG KÝ
+                            </button>
+                        </div>
+                    }
+                </div>
+
+                <div class="card-footer text-center py-3 bg-light">
+                    <span class="text-muted">Đã có tài khoản?</span>
+                    <a href="@Url.Action("DangNhap", "Home")" class="text-danger fw-bold text-decoration-none ms-1">
+                        Đăng nhập ngay
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

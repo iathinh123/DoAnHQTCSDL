@@ -1,0 +1,77 @@
+﻿@{
+    ViewBag.Title = "Báo Cáo Doanh Thu";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-4">
+        <h2 class="fw-bold text-primary">
+            <i class="bi bi-bar-chart-line-fill"></i> BÁO CÁO DOANH THU
+        </h2>
+        <span class="text-muted fst-italic">Dữ liệu được tính toán trực tiếp từ Database</span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-success text-white fw-bold py-3">
+                    <i class="bi bi-calendar-day"></i> DOANH THU THEO NGÀY
+                </div>
+                <div class="card-body">
+                    <form method="get" action="@Url.Action("BaoCaoDoanhThu", "Admin")" class="mb-4">
+                        <label class="form-label fw-semibold">Chọn ngày cần xem:</label>
+                        <div class="input-group">
+                            <input type="date" name="ngayChon" value="@ViewBag.NgayHienTai" class="form-control form-control-lg" />
+                            <button class="btn btn-success" type="submit">
+                                <i class="bi bi-search"></i> Xem kết quả
+                            </button>
+                        </div>
+
+                        <input type="hidden" name="thangChon" value="@ViewBag.ThangHienTai" />
+                        <input type="hidden" name="namChon" value="@ViewBag.NamHienTai" />
+                    </form>
+
+                    <div class="text-center py-4 bg-light rounded border border-success border-opacity-25">
+                        <small class="text-muted text-uppercase fw-bold">Tổng thu ngày @ViewBag.NgayHienTai</small>
+                        <h2 class="display-4 fw-bold text-success my-2">
+                            @string.Format("{0:N0} ₫", ViewBag.KetQuaNgay)
+                        </h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-primary text-white fw-bold py-3">
+                    <i class="bi bi-calendar-month"></i> DOANH THU THEO THÁNG
+                </div>
+                <div class="card-body">
+                    <form method="get" action="@Url.Action("BaoCaoDoanhThu", "Admin")" class="mb-4">
+                        <label class="form-label fw-semibold">Chọn thời gian:</label>
+                        <div class="input-group">
+                            <span class="input-group-text">Tháng</span>
+                            <input type="number" name="thangChon" value="@ViewBag.ThangHienTai" class="form-control form-control-lg" min="1" max="12" placeholder="Tháng" />
+
+                            <span class="input-group-text">Năm</span>
+                            <input type="number" name="namChon" value="@ViewBag.NamHienTai" class="form-control form-control-lg" placeholder="Năm" />
+
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-search"></i> Xem
+                            </button>
+                        </div>
+
+                        <input type="hidden" name="ngayChon" value="@ViewBag.NgayHienTai" />
+                    </form>
+
+                    <div class="text-center py-4 bg-light rounded border border-primary border-opacity-25">
+                        <small class="text-muted text-uppercase fw-bold">Tổng thu tháng @ViewBag.ThangHienTai / @ViewBag.NamHienTai</small>
+                        <h2 class="display-4 fw-bold text-primary my-2">
+                            @string.Format("{0:N0} ₫", ViewBag.KetQuaThang)
+                        </h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

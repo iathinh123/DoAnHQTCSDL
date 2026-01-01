@@ -1,0 +1,141 @@
+﻿@model DoAnLTW.Models.SANPHAM
+@using DoAnLTW.Models
+
+@{
+    ViewBag.Title = "Chi Tiết Sản Phẩm";
+    Layout = "~/Views/Shared/LayoutPhuKienDTh.cshtml";
+
+    // Xử lý logic khuyến mãi (Lấy khuyến mãi đầu tiên còn hạn)
+    var khuyenMai = Model.KHUYENMAIs != null
+                    ? Model.KHUYENMAIs.FirstOrDefault(k => k.TRANGTHAI == "Còn" && k.NGAYKT >= DateTime.Now)
+                    : null;
+
+    // Xử lý số lượng tồn kho (Null check an toàn)
+    int tonKho = Model.QUANLYKHO != null ? (Model.QUANLYKHO.SOLUONGHANG ?? 0) : 0;
+
+    // Tính giá sau giảm (nếu có)
+    decimal giaGoc = Model.DONGIA ?? 0;
+    decimal giaBan = giaGoc;
+    if (khuyenMai != null && khuyenMai.GIAMGIA > 0)
+    {
+        giaBan = giaGoc * (1 - (decimal)khuyenMai.GIAMGIA / 100);
+    }
+}
+
+<div class="container mt-5 mb-5">
+    <div class="card shadow border-0 rounded-3 overflow-hidden">
+        <div class="row g-0">
+            <div class="col-md-5 bg-light d-flex align-items-center justify-content-center p-4 position-relative">
+                <img src="~/Content/HinhAnhGiay/@(Model.HINHANH != null ? Model.HINHANH.Trim() : "no-image.jpg")"
+                        onerror="this.src='https://placehold.co/300x300?text=No+Image'"
+                        class="card-img-top img-fluid p-3"
+                        alt="@Model.TENSP"
+                        style="height: 250px; object-fit: contain; transition: transform 0.3s;" />
+
+                @if (khuyenMai != null)
+                {
+                    <div class="position-absolute top-0 start-0 m-3 badge bg-danger fs-5 shadow">
+                        -@Convert.ToInt32(khuyenMai.GIAMGIA)%
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-7">
+                <div class="card-body p-4 p-lg-5">
+                    <span class="badge bg-secondary mb-2">@Model.LOAISP</span>
+                    <span class="badge bg-info text-dark mb-2 ms-1">
+                        @(Model.NHACUNGCAP != null ? Model.NHACUNGCAP.TENNCC : "NCC Khác")
+                    </span>
+
+                    <h3 class="fw-bold text-dark mb-3">@Model.TENSP</h3>
+
+                    <div class="mb-4">
+                        @if (khuyenMai != null)
+                        {
+                            <span class="text-muted text-decoration-line-through fs-5 me-2">
+                                @string.Format("{0:N0}₫", giaGoc)
+                            </span>
+                            <span class="text-danger fw-bold fs-2">
+                                @string.Format("{0:N0}₫", giaBan)
+                            </span>
+                            <div class="text-success small fst-italic mt-1">
+                                <i class="bi bi-tag-fill"></i> @khuyenMai.TENKM (Đến @string.Format("{0:dd/MM/yyyy}", khuyenMai.NGAYKT))
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="text-danger fw-bold fs-2">
+                                @string.Format("{0:N0}₫", giaGoc)
+                            </span>
+                        }
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded border">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">Tình trạng:</span>
+                            @if (tonKho > 0)
+                            {
+                                <span class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i> Còn hàng</span>
+                            }
+                            else
+                            {
+                                <span class="text-danger fw-bold"><i class="bi bi-x-circle-fill"></i> Hết hàng</span>
+                            }
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">Kho hàng:</span>
+                            <span>@(Model.QUANLYKHO != null ? Model.QUANLYKHO.DIADIEM : "Chưa xác định")</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <span class="fw-semibold">Số lượng tồn:</span>
+                            <span>@tonKho sản phẩm</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-4">
+                        @if (tonKho > 0)
+                        {
+                            <a href="@Url.Action("ThemGioHang", "Home", new { maSP = Model.MASP, url = Request.Url.ToString() })"
+                               class="btn btn-outline-danger btn-lg flex-grow-1 fw-bold">
+                                <i class="bi bi-cart-plus"></i> THÊM VÀO GIỎ
+                            </a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary btn-lg w-100" disabled>
+                                TẠM HẾT HÀNG
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5">
+        <h5 class="border-bottom pb-2 text-uppercase fw-bold">Chính sách hỗ trợ</h5>
+        <div class="row mt-3 text-center">
+            <div class="col-md-4 mb-3">
+                <div class="p-3 border rounded bg-white">
+                    <i class="bi bi-truck fs-2 text-danger"></i>
+                    <h6 class="fw-bold mt-2">Miễn phí vận chuyển</h6>
+                    <p class="small text-muted mb-0">Cho đơn hàng từ 500k</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="p-3 border rounded bg-white">
+                    <i class="bi bi-arrow-counterclockwise fs-2 text-danger"></i>
+                    <h6 class="fw-bold mt-2">Đổi trả dễ dàng</h6>
+                    <p class="small text-muted mb-0">Trong vòng 7 ngày</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="p-3 border rounded bg-white">
+                    <i class="bi bi-shield-lock fs-2 text-danger"></i>
+                    <h6 class="fw-bold mt-2">Bảo mật thông tin</h6>
+                    <p class="small text-muted mb-0">An toàn tuyệt đối</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

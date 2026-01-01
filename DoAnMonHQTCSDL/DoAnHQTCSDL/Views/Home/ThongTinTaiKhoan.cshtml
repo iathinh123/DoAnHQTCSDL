@@ -1,0 +1,139 @@
+﻿@using DoAnLTW.Models
+@model KHACHHANG
+
+@{
+    ViewBag.Title = "Hồ sơ của tôi";
+    Layout = "~/Views/Shared/LayoutPhuKienDTh.cshtml";
+
+    // Lấy thẻ thành viên mới nhất (nếu có)
+    var theThanhVien = Model.THETHANHVIENs != null
+                       ? Model.THETHANHVIENs.OrderByDescending(t => t.NGAYCAP).FirstOrDefault()
+                       : null;
+
+    // Xử lý màu sắc cho hạng thẻ
+    string badgeClass = "bg-secondary"; // Mặc định là Đồng/Bạc
+    if (theThanhVien != null)
+    {
+        if (theThanhVien.LOAITHE.Contains("Vàng")) { badgeClass = "bg-warning text-dark"; }
+        else if (theThanhVien.LOAITHE.Contains("Kim Cương")) { badgeClass = "bg-info text-white"; }
+        else if (theThanhVien.LOAITHE.Contains("Bạc")) { badgeClass = "bg-secondary"; }
+        else { badgeClass = "bg-dark"; } // Đồng
+    }
+}
+
+<div class="container mt-5 mb-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow border-0 text-center p-4 rounded-3 mb-4">
+                <div class="mb-3 mx-auto position-relative" style="width: 120px; height: 120px;">
+                    <img src="https://ui-avatars.com/api/?name=@Model.HOTEN&background=dc3545&color=fff&size=128"
+                         class="rounded-circle img-thumbnail shadow-sm w-100 h-100"
+                         alt="Avatar" />
+
+                    @if (theThanhVien != null)
+                    {
+                        <span class="position-absolute bottom-0 end-0 badge @badgeClass rounded-pill border border-white p-2">
+                            @theThanhVien.LOAITHE
+                        </span>
+                    }
+                </div>
+                <h5 class="fw-bold text-dark mb-1">@Model.HOTEN</h5>
+                <p class="text-muted small">@Model.SDT</p>
+
+                <div class="d-grid gap-2 mt-3">
+                    <a href="@Url.Action("LichSuDonHang", "Home")" class="btn btn-outline-danger btn-sm fw-bold">
+                        <i class="bi bi-clock-history"></i> Lịch sử mua hàng
+                    </a>
+                    <a href="@Url.Action("DangXuat", "Home")" class="btn btn-light btn-sm text-danger fw-bold">
+                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                    </a>
+                </div>
+            </div>
+
+            @if (theThanhVien != null)
+            {
+                <div class="card shadow-sm border-0 bg-gradient text-white" style="background: linear-gradient(45deg, #11998e, #38ef7d);">
+                    <div class="card-body">
+                        <h6 class="text-uppercase fw-bold mb-3"><i class="bi bi-credit-card-2-front"></i> Thẻ thành viên</h6>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="d-block opacity-75">Điểm tích lũy</small>
+                                <h2 class="mb-0 fw-bold">@theThanhVien.DIEMTICHLUY <span class="fs-6">điểm</span></h2>
+                            </div>
+                            <div class="text-end">
+                                <small class="d-block opacity-75">Hạng thẻ</small>
+                                <span class="badge bg-white text-success fw-bold">@theThanhVien.LOAITHE</span>
+                            </div>
+                        </div>
+                        <hr class="opacity-25 my-3" />
+                        <small class="d-block opacity-75">Mã thẻ: @theThanhVien.MATHE</small>
+                        <small class="opacity-50">Ngày cấp: @(theThanhVien.NGAYCAP.HasValue ? theThanhVien.NGAYCAP.Value.ToString("dd/MM/yyyy") : "N/A")</small>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-8">
+            @using (Html.BeginForm("CapNhatThongTin", "Home", FormMethod.Post, new { @class = "row g-3" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.MAKH) <!-- Giữ mã để nhận diện khi cập nhật -->
+
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label fw-bold text-secondary">Họ và tên:</label>
+                    <div class="col-sm-9">
+                        @Html.TextBoxFor(m => m.HOTEN, new { @class = "form-control fw-semibold text-dark", placeholder = "Nhập họ và tên" })
+                        @Html.ValidationMessageFor(m => m.HOTEN, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label fw-bold text-secondary">Mã khách hàng:</label>
+                    <div class="col-sm-9">
+                        <input type="text" class="form-control-plaintext text-muted" value="@Model.MAKH" readonly>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label fw-bold text-secondary">Số điện thoại:</label>
+                    <div class="col-sm-9">
+                        <div class="input-group">
+                            <span class="input-group-text border-0 bg-light"><i class="bi bi-telephone-fill text-success"></i></span>
+                            @Html.TextBoxFor(m => m.SDT, new { @class = "form-control", placeholder = "09xx xxx xxx" })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.SDT, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label fw-bold text-secondary">Ngày sinh:</label>
+                    <div class="col-sm-9">
+                        @Html.TextBoxFor(m => m.NGAYSINH, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                        @Html.ValidationMessageFor(m => m.NGAYSINH, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <label class="col-sm-3 col-form-label fw-bold text-secondary">Địa chỉ:</label>
+                    <div class="col-sm-9">
+                        @Html.TextAreaFor(m => m.DIACHI, new { @class = "form-control", rows = "3", placeholder = "Nhập địa chỉ" })
+                        @Html.ValidationMessageFor(m => m.DIACHI, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top text-end">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-save"></i> Cập nhật thông tin
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

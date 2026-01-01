@@ -1,0 +1,132 @@
+﻿@using DoAnLTW.Models
+@model IEnumerable<SANPHAM>
+
+@{
+    ViewBag.Title = "Quản lý Sản phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid px-4">
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-header bg-primary text-white py-3 d-flex justify-content-between align-items-center">
+            <h4 class="mb-0 fw-bold text-uppercase">
+                <i class="bi bi-box-seam-fill me-2"></i> DANH SÁCH SẢN PHẨM
+            </h4>
+            <a href="@Url.Action("Create", "Admin")" class="btn btn-light text-primary fw-bold shadow-sm hover-shadow">
+                <i class="bi bi-plus-lg"></i> Thêm mới
+            </a>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark text-nowrap">
+                        <tr>
+                            <th class="text-center" style="width: 80px;">Ảnh</th>
+                            <th style="width: 100px;">Mã SP</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Phân loại & Nguồn gốc</th>
+                            <th class="text-end">Giá bán</th>
+                            <th class="text-center">Tình trạng kho</th>
+                            <th class="text-center" style="width: 120px;">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                int tonKho = item.QUANLYKHO != null ? (item.QUANLYKHO.SOLUONGHANG ?? 0) : 0;
+                                string maSP = item.MASP.Trim();
+
+                                <tr>
+                                    <td class="text-center py-2">
+                                        <div class="rounded border bg-white d-flex align-items-center justify-content-center mx-auto shadow-sm"
+                                             style="width: 60px; height: 60px; overflow: hidden;">
+                                            <img src="~/Content/HinhAnhGiay/@(item.HINHANH != null ? item.HINHANH.Trim() : "no-image.jpg")"
+                                                 onerror="this.src='https://placehold.co/60x60?text=NoImg'"
+                                                 class="img-fluid"
+                                                 alt="@item.TENSP"
+                                                 style="object-fit: cover; width: 100%; height: 100%;" />
+                                        </div>
+                                    </td>
+
+                                    <td><span class="badge bg-secondary font-monospace">@maSP</span></td>
+
+                                    <td>
+                                        <div class="fw-bold text-dark text-truncate" style="max-width: 250px;" title="@item.TENSP">
+                                            @item.TENSP
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <span class="badge bg-info text-dark mb-1 align-self-start">@item.LOAISP</span>
+                                            <small class="text-muted text-truncate" style="max-width: 200px;"
+                                                   title="@(item.NHACUNGCAP != null ? item.NHACUNGCAP.TENNCC : "")">
+                                                <i class="bi bi-shop me-1"></i>@(item.NHACUNGCAP != null ? item.NHACUNGCAP.TENNCC : "---")
+                                            </small>
+                                        </div>
+                                    </td>
+
+                                    <td class="text-end fw-bold text-danger fs-6">
+                                        @string.Format("{0:N0} ₫", item.DONGIA)
+                                    </td>
+
+                                    <td class="text-center">
+                                        @if (tonKho > 0)
+                                        {
+                                            <span class="badge bg-success">Còn hàng</span>
+                                            <div class="small fw-bold mt-1">SL: @tonKho</div>
+                                            <div class="small text-muted" style="font-size: 0.75rem;">
+                                                <i class="bi bi-geo-alt"></i> @(item.QUANLYKHO != null ? item.QUANLYKHO.DIADIEM : "")
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Hết hàng</span>
+                                            <div class="small text-muted mt-1">SL: 0</div>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm shadow-sm" role="group">
+                                            <a href="@Url.Action("Edit", "Admin", new { id = maSP })" class="btn btn-outline-primary" title="Chỉnh sửa">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+
+                                            @{
+                                                var chucVu = Session["ChucVu"] as string;
+                                                if (chucVu == "Quản lý")
+                                                {
+                                                    <a href="@Url.Action("Delete", "Admin", new { id = maSP })" class="btn btn-outline-danger" title="Xóa">
+                                                        <i class="bi bi-trash-fill"></i>
+                                                    </a>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <div class="mb-3"><i class="bi bi-inbox fs-1 text-secondary"></i></div>
+                                    <h5>Chưa có dữ liệu sản phẩm</h5>
+                                    <p class="small">Nhấn nút "Thêm mới" ở góc trên để tạo sản phẩm đầu tiên.</p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer bg-light d-flex justify-content-between align-items-center py-3">
+            <small class="text-muted fw-bold">Tổng cộng: @(Model != null ? Model.Count() : 0) sản phẩm</small>
+        </div>
+    </div>
+</div>

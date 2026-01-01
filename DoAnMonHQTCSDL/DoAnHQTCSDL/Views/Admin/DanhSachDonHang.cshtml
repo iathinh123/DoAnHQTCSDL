@@ -1,0 +1,110 @@
+﻿@using DoAnLTW.Models
+@model IEnumerable<HOADON>
+
+@{
+    ViewBag.Title = "Quản lý Đơn hàng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-primary text-white py-3">
+        <h4 class="mb-0 fw-bold">
+            <i class="bi bi-receipt-cutoff me-2"></i> DANH SÁCH ĐƠN HÀNG
+        </h4>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark text-nowrap">
+                    <tr>
+                        <th>Mã Đơn</th>
+                        <th>Ngày lập</th>
+                        <th>Khách hàng</th>
+                        <th>Nhân viên phụ trách</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            // Xử lý màu sắc trạng thái
+                            string statusClass = "bg-secondary";
+                            string trangThai = item.TRANGTHAI ?? "Chưa giao";
+
+                            if (trangThai == "Chưa giao") { statusClass = "bg-warning text-dark"; }
+                            else if (trangThai == "Đang giao") { statusClass = "bg-info text-dark"; }
+                            else if (trangThai == "Đã giao") { statusClass = "bg-success"; }
+                            else if (trangThai == "Đã hủy") { statusClass = "bg-danger"; }
+
+                            <tr>
+                                <td class="fw-bold text-primary">#@item.MAHD</td>
+
+                                <td>
+                                    @string.Format("{0:dd/MM/yyyy}", item.NGAYLAP)<br />
+                                    <small class="text-muted">@string.Format("{0:HH:mm}", item.NGAYLAP)</small>
+                                </td>
+
+                                <td>
+                                    @if (item.KHACHHANG != null)
+                                    {
+                                        <div class="fw-bold text-dark">@item.KHACHHANG.HOTEN</div>
+                                        <small class="text-muted"><i class="bi bi-telephone"></i> @item.KHACHHANG.SDT</small>
+                                        <div class="small text-truncate" style="max-width: 200px;" title="@item.KHACHHANG.DIACHI">
+                                            <i class="bi bi-geo-alt"></i> @item.KHACHHANG.DIACHI
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger">Khách vãng lai</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (item.NHANVIEN != null)
+                                    {
+                                        <span class="badge bg-light text-dark border">@item.NHANVIEN.TENNV</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fst-italic">Chưa phân công</span>
+                                    }
+                                </td>
+
+                                <td class="text-end fw-bold text-danger fs-5">
+                                    @string.Format("{0:N0} ₫", item.TONGTIEN)
+                                </td>
+
+                                <td class="text-center">
+                                    <span class="badge @statusClass rounded-pill px-3 py-2">
+                                        @trangThai
+                                    </span>
+                                </td>
+
+                                <td class="text-center">
+                                    <a href="@Url.Action("CapNhatDonHang", "Admin", new { maHD = item.MAHD })"
+                                       class="btn btn-sm btn-outline-primary fw-bold">
+                                        <i class="bi bi-pencil-square"></i> Cập nhật
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                Chưa có đơn hàng nào trong hệ thống.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

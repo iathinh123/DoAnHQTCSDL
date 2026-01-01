@@ -1,0 +1,120 @@
+﻿@using DoAnLTW.Models
+@model NHANVIEN
+
+@{
+    ViewBag.Title = "Thêm Nhân Viên Mới";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container-fluid px-4">
+    <div class="row mt-4 justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-person-plus-fill"></i> THÊM NHÂN SỰ MỚI</h4>
+                    <a href="@Url.Action("DanhSachNhanVien", "Admin")" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-arrow-return-left"></i> Quay lại
+                    </a>
+                </div>
+
+                <div class="card-body p-4">
+                    @using (Html.BeginForm())
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                        <div class="row">
+                            <div class="col-md-6 border-end">
+                                <h6 class="text-primary fw-bold mb-3 border-bottom pb-2">THÔNG TIN CÁ NHÂN</h6>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Họ và tên (*)</label>
+                                    @Html.EditorFor(model => model.TENNV, new { htmlAttributes = new { @class = "form-control", required = "required", placeholder = "Ví dụ: Nguyễn Văn A" } })
+                                    @Html.ValidationMessageFor(model => model.TENNV, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Ngày sinh (*)</label>
+                                        @Html.EditorFor(model => model.NGAYSINH, new { htmlAttributes = new { @class = "form-control", type = "date", required = "required" } })
+                                        @Html.ValidationMessageFor(model => model.NGAYSINH, "", new { @class = "text-danger small" })
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Giới tính</label>
+                                        <select class="form-select" name="GIOITINH">
+                                            <option value="Nam">Nam</option>
+                                            <option value="Nữ">Nữ</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Số điện thoại (*)</label>
+                                    @Html.EditorFor(model => model.SDT, new { htmlAttributes = new { @class = "form-control", type = "tel", required = "required", pattern = "[0-9]{10}" } })
+                                    @Html.ValidationMessageFor(model => model.SDT, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Căn cước công dân (CCCD) (*)</label>
+                                    @Html.EditorFor(model => model.CCCD, new { htmlAttributes = new { @class = "form-control", type = "number", required = "required" } })
+                                    @Html.ValidationMessageFor(model => model.CCCD, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Địa chỉ nhà</label>
+                                    @Html.TextAreaFor(model => model.DCHINHA, new { @class = "form-control", rows = "2", placeholder = "Số nhà, đường, quận/huyện..." })
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 ps-md-4">
+                                <h6 class="text-primary fw-bold mb-3 border-bottom pb-2">CÔNG VIỆC & TÀI KHOẢN</h6>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Chi nhánh làm việc (*)</label>
+                                    @Html.DropDownList("MACN", null, "-- Chọn chi nhánh --", new { @class = "form-select", required = "required" })
+                                    @Html.ValidationMessageFor(model => model.MACN, "", new { @class = "text-danger small" })
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Chức vụ (*)</label>
+                                        <select class="form-select" name="CHUCVU">
+                                            <option value="Nhân viên">Nhân viên</option>
+                                            <option value="Thủ kho">Thủ kho</option>
+                                            <option value="Quản lý">Quản lý</option>
+                                            <option value="Kế toán">Kế toán</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">Ngày vào làm</label>
+                                        @Html.EditorFor(model => model.NGAYVAOLAM, new { htmlAttributes = new { @class = "form-control", type = "date" } })
+                                    </div>
+                                </div>
+
+                                <div class="card bg-light mt-3">
+                                    <div class="card-body">
+                                        <h6 class="fw-bold text-danger"><i class="bi bi-shield-lock"></i> Thiết lập tài khoản</h6>
+                                        <div class="mb-3">
+                                            <label class="form-label">Mật khẩu đăng nhập</label>
+                                            @Html.EditorFor(model => model.MATKHAU, new { htmlAttributes = new { @class = "form-control", type = "password", placeholder = "Mặc định: 123" } })
+                                            <small class="text-muted fst-italic">Nếu để trống, mật khẩu sẽ là <b>123</b>.</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("DanhSachNhanVien")" class="btn btn-secondary px-4">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-success px-5 fw-bold shadow">
+                                <i class="bi bi-check-lg"></i> LƯU NHÂN VIÊN
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

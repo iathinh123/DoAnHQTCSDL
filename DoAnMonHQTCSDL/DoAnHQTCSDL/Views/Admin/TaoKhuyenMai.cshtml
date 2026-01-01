@@ -1,0 +1,82 @@
+﻿@using DoAnLTW.Models
+@model KHUYENMAI
+
+@{
+    ViewBag.Title = "Tạo Khuyến Mãi";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-ticket-perforated-fill"></i> TẠO KHUYẾN MÃI MỚI</h4>
+                </div>
+
+                <div class="card-body p-4">
+                    @using (Html.BeginForm())
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tên chương trình (*)</label>
+                            @Html.EditorFor(model => model.TENKM, new { htmlAttributes = new { @class = "form-control", placeholder = "Ví dụ: Sale tưng bừng 20/11...", required = "required" } })
+                            @Html.ValidationMessageFor(model => model.TENKM, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Áp dụng cho sản phẩm</label>
+                            @Html.DropDownList("MASP", null, "-- Chọn sản phẩm --", new { @class = "form-select", required = "required" })
+                            @Html.ValidationMessageFor(model => model.MASP, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Mức giảm giá (%)</label>
+                                <div class="input-group">
+                                    @Html.EditorFor(model => model.GIAMGIA, new { htmlAttributes = new { @class = "form-control", type = "number", min = "1", max = "70", required = "required" } })
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <div class="form-text text-danger fst-italic">Tối đa 70% (Theo quy định).</div>
+                                @Html.ValidationMessageFor(model => model.GIAMGIA, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Trạng thái</label>
+                                <select name="TRANGTHAI" class="form-select">
+                                    <option value="Còn">Đang hoạt động (Còn)</option>
+                                    <option value="Hết">Tạm dừng (Hết)</option>
+                                </select>
+                                @Html.ValidationMessageFor(model => model.TRANGTHAI, "", new { @class = "text-danger small" })
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Ngày bắt đầu</label>
+                                @Html.EditorFor(model => model.NGAYBD, new { htmlAttributes = new { @class = "form-control", type = "date", required = "required" } })
+                                @Html.ValidationMessageFor(model => model.NGAYBD, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Ngày kết thúc</label>
+                                @Html.EditorFor(model => model.NGAYKT, new { htmlAttributes = new { @class = "form-control", type = "date", required = "required" } })
+                                @Html.ValidationMessageFor(model => model.NGAYKT, "", new { @class = "text-danger small" })
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="@Url.Action("DanhSachKhuyenMai")" class="btn btn-secondary px-4">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-primary px-5 fw-bold">
+                                <i class="bi bi-save"></i> LƯU CHƯƠNG TRÌNH
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
